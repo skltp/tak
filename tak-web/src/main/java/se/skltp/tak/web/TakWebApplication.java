@@ -34,8 +34,12 @@ public class TakWebApplication {
 		SpringApplication.run(TakWebApplication.class, args);
 	}
 
-	@Autowired
 	ConfigurationService configurationService;
+	@Autowired
+
+	public TakWebApplication(ConfigurationService configurationService) {
+		this.configurationService = configurationService;
+	}
 
 	@EventListener(ApplicationReadyEvent.class)
 	public void addCustomConfiguration() {
@@ -47,12 +51,6 @@ public class TakWebApplication {
 		}
 	}
 
-	@EventListener(ApplicationStartedEvent.class)
-	void springLogger() {
-		log.info("Application Launching with Spring Boot v{}, Spring v{}",
-				SpringBootVersion.getVersion(),
-				SpringVersion.getVersion());
-	}
 	/**
 	 * This function exists specifically to do some simple logging of what Spring Boot and Spring Framework versions
 	 * are being used in the application. When the Spring Boot banner is hidden in an app, this is otherwise only done
@@ -61,8 +59,8 @@ public class TakWebApplication {
 	 */
 	@EventListener(ApplicationStartedEvent.class)
 	void springLogger() {
-		final Logger log = LoggerFactory.getLogger(Application.class);
-		log.info("Application Launching with Spring Boot v{}, Spring v{}",
+		final Logger logVersion = LoggerFactory.getLogger(TakWebApplication.class);
+		logVersion.info("Application Launching with Spring Boot v{}, Spring v{}",
 				SpringBootVersion.getVersion(),
 				SpringVersion.getVersion());
 	}
