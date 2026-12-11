@@ -34,10 +34,13 @@ public class MasstakningServiceTest {
     static final String NS2 = "urn:riv:crm:requeststatus:GetRequestActivitiesResponder:1";
 
     private MasstakningService service;
+    private ConfigurationService configurationService;
 
     @BeforeEach
     void setUp() {
-        service = new MasstakningService();
+        configurationService = org.mockito.Mockito.mock(ConfigurationService.class);
+        org.mockito.Mockito.when(configurationService.getPlatform()).thenReturn("NTJP-PROD");
+        service = new MasstakningService(configurationService);
         service.setClock(Clock.fixed(Instant.parse("2026-07-01T10:15:30Z"), ZoneId.of("Europe/Stockholm")));
     }
 
@@ -130,6 +133,7 @@ public class MasstakningServiceTest {
 
     @Test
     void avTakaCreatesExcludeSectionAndRtpExecutor() throws IOException {
+        org.mockito.Mockito.when(configurationService.getPlatform()).thenReturn("SLL-QA");
         Map<String, Object> result = service.createTakOrder(defaultWorkbook(), "SLL-QA", "AV-TAKA");
 
         assertTrue(result.containsKey("exkludera"));
@@ -146,7 +150,7 @@ public class MasstakningServiceTest {
                 new String[][] { { "SE123-LA1", "A" }, { "SE123-LA1", "A" } },
                 new String[][] {});
 
-        Map<String, Object> section = (Map<String, Object>) service.createTakOrder(file, "NTJP-QA", "TAKA").get("inkludera");
+        Map<String, Object> section = (Map<String, Object>) service.createTakOrder(file, "NTJP-PROD", "TAKA").get("inkludera");
 
         assertEquals(1, list(section, "tjanstekontrakt").size());
         assertEquals(1, list(section, "logiskadresser").size());

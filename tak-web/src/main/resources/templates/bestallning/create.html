@@ -59,11 +59,8 @@
                        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
             </div>
             <div class="fieldcontain">
-                <label for="masstakning-plattform">Välj TP-miljö</label>
-                <select name="plattform" id="masstakning-plattform">
-                    <option th:each="p : ${masstakningPlattformar}" th:value="${p}" th:text="${p}"
-                            th:selected="${p == masstakningPlattform}"></option>
-                </select>
+                <label for="masstakning-plattform">TP-miljö</label>
+                <span id="masstakning-plattform" th:text="${@configurationService.getPlatform()}"></span>
             </div>
             <div class="fieldcontain">
                 <label for="masstakning-action">Åtgärd</label>
