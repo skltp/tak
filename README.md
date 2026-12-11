@@ -1,29 +1,38 @@
-# README.md
-## Tjänsteadresseringskatalogen (TAK)
-TAK består av tre fristående men samverkande komponenter:
+# Tjänsteadresseringskatalogen (TAK)
 
-| Modul          | Beskrivning                                | Standardport |
-|----------------|--------------------------------------------|--------------|
-| **tak-web**    | Web-GUI (Spring MVC + Thymeleaf)           | 8080 |
-| **tak-services** | REST/Batch-tjänster + cache              | 8080 |
-| **tak-monitor** | Bevakar databasversion & rensar cache     | 8080 |
+TAK är en tjänsteadresseringskatalog som används för att hitta vilken tjänsteproducent som hanterar ett tjänstekontrakt för en logisk adress. TAK ingår i SKLTP:s offentligt tillgängliga referensimplementation och kan anpassas till olika miljöer.
 
-> **Tips:** Kör du flera moduler lokalt, ändra port i `application.yaml` eller placera allt bakom en reverse proxy som 
-> terminerar TLS och routar paths.
+## Komponenter
 
----
+| Modul | Beskrivning |
+|---|---|
+| `tak-web` | Administrationsgränssnitt byggt med Spring MVC och Thymeleaf |
+| `tak-services` | SOAP- och REST-tjänster som exponerar TAK-data och cacheåterställning |
+| `tak-monitor` | Bevakar publicerade databasversioner och begär cacheåterställning hos konfigurerade tjänster |
+| `tak-integration` | Groovy-baserad export av TAK-data till SFTP |
 
-## Förkrav
-| Komponent | Version/krav |
-|-----------|--------------|
-| **Java JDK** | 17 eller senare |
-| **Maven** | ≥ 3.8 |
-| **MySQL** | ≥ 8.0 (utf-8mb4) |
-| **Docker / Docker Compose** | *(valfritt men rekommenderas)* |
+## Driftsättning
 
----
+Katalogen `helm/` innehåller en referenskonfiguration för Kubernetes: applikationerna web, services och monitor samt en valfri CronJob för export. Helm-konfigurationen är avsedd att anpassas till målmiljön. Databasuppgifter, tjänsteadresser, bildregister, ingressinställningar och annan miljöspecifik konfiguration anges av den som driftsätter applikationen.
 
-## Bygga
+Se [referensen för Helm-värden](doc/helm_values.md) och [konfigurationsguiden för driftsättning](doc/helm_configuration.md). Helm-charten använder Traefik IngressRoute-resurser.
+
+## Bygg och lokal utveckling
+
+Förutsättningar: Java 17 eller senare och Maven 3.8 eller senare. MySQL 8 eller senare krävs för körning mot MySQL. Utvecklingsprofilerna för web och monitor använder en H2-databas i minnet.
+
+Bygg Maven-projektet från repots rot:
+
 ```shell
 mvn clean package
-# --> target/tak-<modul>-4.0.12.jar
+```
+
+Spring Boot-applikationerna kan köras med profilen `dev` från en IDE eller med Maven. `tak-web` använder port `9090` i utvecklingsprofilen; övriga applikationers portar kan konfigureras via deras Spring-inställningar.
+
+För en lokal containerbaserad miljö, granska de miljöspecifika inställningarna i `docker-compose.yml` och bygg applikationsartefakterna enligt steget ovan. Starta sedan Compose:
+
+```shell
+docker compose up --build
+```
+
+Compose-filen startar `tak-web`, `tak-services`, `tak-monitor`, MySQL och phpMyAdmin. Dataexportjobbet ingår inte. För att köra exportjobbet i Kubernetes konfigurerar du den valfria CronJob-resursen i Helm-värdena.

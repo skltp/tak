@@ -1,24 +1,12 @@
-The content of this file is required to run the service directory.
-Here follows a brief explanation of the directories:
+Historical Tomcat service-directory instructions
+================================================
 
-bin/
-Scripts for starting and stopping the service directory.
+This file and the accompanying bin/ and etc/ service-directory content describe an older
+Tomcat-based TAK deployment. They are retained for historical context and are not the
+instructions for building or deploying the current Spring Boot applications.
 
-sql/
-The ddl to any databases that are required to be setup before the
-service directory can be started
+For current build and development instructions, see ../README.md.
+For the reference Kubernetes deployment, see ../doc/helm_configuration.md and ../doc/helm_values.md.
 
-tomcat-config/
-Tomcat specific configuration that configures a jndi datasource that is used
-to communicate with the underlying database.
-
-lib/
-Library jar-files that should be put into tomcats lib/ directory
-
-webapps/
-The web applications that should be put in tomcats webapp folder. After tomcat
-has been started, these urls can be used to test and verify the installation:
-
-http://<host>:<port>/tp-vagval-admin-services[-<version>]/SokVagvalsInfo?wsdl
-http://<host>:<port>/tp-vagval-admin-services[-<version>]/GetSupportedServiceContracts?wsdl
-http://<host>:<port>/tp-vagval-admin-web[-<version>]/
+The historical status of this deployment documentation does not determine whether any
+particular SQL schema or migration script is applicable to a given database version.

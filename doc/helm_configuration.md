@@ -1,6 +1,6 @@
 # App-of-Apps Helm Configuration Guide
 
-This guide explains how to deploy **TAK** (Tjänsteadresseringskatalogen) using the **app-of-apps** pattern with ArgoCD. It is aimed at operators setting up a new environment from scratch.
+This guide shows one way to deploy **TAK** (Tjänsteadresseringskatalogen) with ArgoCD using an **app-of-apps** pattern. The pattern is optional; the TAK Helm chart can also be used directly. Treat the examples as a starting point and adapt them to the target environment.
 
 For per-key documentation of all TAK Helm values, see [Helm Values Reference].
 
@@ -8,20 +8,20 @@ For per-key documentation of all TAK Helm values, see [Helm Values Reference].
 
 ## 1. The App-of-Apps Pattern
 
-The SKLTP platform uses the [ArgoCD App-of-Apps](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/#app-of-apps-pattern) approach to manage multiple applications from a single Git repository.
+The [ArgoCD App-of-Apps](https://argo-cd.readthedocs.io/en/stable/operator-manual/cluster-bootstrapping/#app-of-apps-pattern) approach can be used to manage multiple applications from a central configuration repository.
 
 ### How It Works
 
-You create a **central repository** (the "app-of-apps" repo) containing a Helm chart. When rendered, this chart produces an ArgoCD **ApplicationSet** resource that drives the deployment of all platform services — including TAK.
+The central repository contains a Helm chart that produces an ArgoCD **ApplicationSet** resource. The ApplicationSet can create an ArgoCD Application for TAK and for other applications selected by the deployer.
 
 The **ApplicationSet** uses a **list generator** that iterates over an `applications[]` list in `values.yaml`. For each entry it:
 
-1. Reads `valuefiles/common-values.yaml` (shared settings: image registry, ingress hostnames, SKLTP instance ID).
+1. Reads `valuefiles/common-values.yaml` (shared settings such as the image registry and ingress hostnames).
 2. Reads `valuefiles/<name>-values.yaml` (application-specific overrides).
 3. Merges both into the `helm.values` field of the generated ArgoCD Application.
 4. Points ArgoCD at the application's own Git repository + `helm/` path + pinned tag.
 
-ArgoCD then renders each application's Helm chart (e.g. `tak/helm/`) with the merged values and syncs the resulting Kubernetes resources to the target cluster.
+ArgoCD then renders each application's Helm chart (for TAK, the chart in this repository's `helm/` directory) with the merged values and syncs the resulting Kubernetes resources to the target cluster.
 
 ### Value Precedence (highest → lowest)
 
@@ -33,7 +33,7 @@ ArgoCD then renders each application's Helm chart (e.g. `tak/helm/`) with the me
 
 ## 2. Setting Up Your App-of-Apps Repository
 
-Create a new Git repository with the following structure:
+For this pattern, organize the environment configuration in a Git repository with a structure such as:
 
 ```
 my-platform-apps/
@@ -59,7 +59,7 @@ my-platform-apps/
 ```yaml
 apiVersion: v2
 name: my-platform-applicationset
-description: App-of-apps chart for deploying SKLTP services
+description: App-of-apps chart for managing applications
 type: application
 version: 0.1.0
 appVersion: "0.0.1"
@@ -83,7 +83,7 @@ repo:
 applications:
 - name: tak
   repourl: https://github.com/skltp/tak.git
-  targetrevision: v4.3.0                  # CHANGE: pin to desired TAK release tag
+  targetrevision: vX.Y.Z                 # CHANGE: pin to desired TAK release tag
 ```
 
 ### 2.3 `templates/applicationset.yaml` — The List Generator
@@ -143,10 +143,10 @@ TAK is a multi-component application consisting of four workloads:
 
 ### 3.1 `valuefiles/common-values.yaml` — Shared Values
 
-Settings consumed by TAK and potentially other SKLTP services you deploy:
+Shared settings consumed by TAK and any other applications you choose to deploy:
 
 ```yaml
-repository: registry.example.com/skltp/        # CHANGE: your container registry prefix
+repository: registry.example.org/tak/           # CHANGE: your container registry prefix
 ```
 
 ### 3.2 `valuefiles/tak-values.yaml` — TAK-Specific Overrides
@@ -162,7 +162,9 @@ Minimum overrides for TAK:
 | IP whitelist          | `ipWhiteList.sourceRange`                                                                           |
 | TLS bundle            | `tls.bundle.active`, `tls.bundle.tlsSecret`, `tls.bundle.truststoreConfigMap`                       |
 
-See section 4 for the full example.
+The export CronJob is disabled when `exportCronJob.schedule` is empty. When enabling it, also provide the database and SFTP settings and a `cooperation-keys` Secret in the target namespace; the chart mounts this Secret at `/home/groovy/.ssh`. `exportCronJob.nodePattern` only makes the job skip execution on a non-matching node; it does not constrain Kubernetes scheduling.
+
+The chart uses Traefik IngressRoute resources. Ensure the target cluster has the required Traefik CRDs and configure environment-specific values, credentials, and image access before syncing. See section 4 for a worked example.
 
 ### 3.3 Kubernetes Resources (Created via `templates/`)
 
@@ -170,12 +172,13 @@ These must exist in the target namespace before (or alongside) the TAK deploymen
 
 | Resource                                  | Purpose                                                                                       |
 |-------------------------------------------|-----------------------------------------------------------------------------------------------|
-| `ConfigMap/common-configmap`              | Shared values across SKLTP services (e.g. TAK cache endpoint used by VP).                     |
+| `ConfigMap/common-configmap`              | Shared values for TAK and any other applications that need them.                                |
 | `ConfigMap/tak-configmap`                 | Database URL, beställning settings, mail config, platform name, export settings.               |
 | `ConfigMap/tak-web-configmap`             | `JAVA_OPTS` for tak-web (e.g. heap size).                                                     |
 | `ConfigMap/tak-services-configmap`        | `JAVA_OPTS` for tak-services (e.g. heap size).                                                |
 | `ConfigMap/tak-letsencrypt-configmap`     | CA certificate bundle for TLS trust (e.g. Let's Encrypt root + intermediates).                |
 | `Secret/tak-secrets`                      | Database credentials (`SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`), export DB credentials. |
+| `Secret/cooperation-keys`                 | SFTP private key mounted for the export CronJob when that job is enabled.                                  |
 | `Secret/regcred`                          | Image-pull credentials for the container registry.                                            |
 
 > **Note:** Secrets should be provisioned via SealedSecrets, external-secrets-operator, or your organization's secret management solution. Never commit plaintext secrets to Git.
@@ -217,7 +220,7 @@ Below is a self-contained set of all files needed in your app-of-apps repository
 ##############################################################################
 apiVersion: v2
 name: my-platform-applicationset
-description: App-of-apps chart for deploying SKLTP services
+description: App-of-apps chart for managing applications
 type: application
 version: 0.1.0
 appVersion: "0.0.1"
@@ -238,7 +241,7 @@ repo:
 applications:
 - name: tak
   repourl: https://github.com/skltp/tak.git
-  targetrevision: v4.3.0                       # CHANGE: desired TAK version
+  targetrevision: vX.Y.Z                      # CHANGE: desired TAK version
 ---
 ##############################################################################
 # FILE: templates/applicationset.yaml — The list generator
@@ -277,7 +280,7 @@ spec:
 ##############################################################################
 # FILE: valuefiles/common-values.yaml — Shared values for all applications
 ##############################################################################
-repository: registry.example.com/skltp/         # CHANGE: your registry prefix
+repository: registry.example.org/tak/            # CHANGE: your registry prefix
 ---
 ##############################################################################
 # FILE: valuefiles/tak-values.yaml — TAK-specific overrides
@@ -302,7 +305,7 @@ container:
 
 exportCronJob:
   schedule: "5 0 * * *"                          # CHANGE: cron expression
-  nodePattern: "^my-node-pattern"                # CHANGE: restrict to certain nodes
+  nodePattern: "^my-node-pattern"                # CHANGE: skip export on non-matching nodes
 
 deployments:
   takweb:
@@ -482,6 +485,18 @@ data:
 #     TAK_EXPORT_DB_PASSWORD: <sealed-value>
 ---
 ##############################################################################
+# FILE: templates/secrets/cooperation-keys.yaml (required when export is enabled)
+##############################################################################
+# apiVersion: bitnami.com/v1alpha1
+# kind: SealedSecret
+# metadata:
+#   name: cooperation-keys
+#   namespace: {{ .Values.destination.namespace }}
+# spec:
+#   encryptedData:
+#     my-sftp-key: <sealed-private-key>
+---
+##############################################################################
 # FILE: templates/secrets/regcred.yaml (placeholder — use SealedSecret)
 ##############################################################################
 # apiVersion: bitnami.com/v1alpha1
@@ -500,7 +515,7 @@ data:
 
 ## 5. Deployment Workflow
 
-1. **Create your app-of-apps repository** — Use the structure and files from section 4.
+1. **Create your environment-configuration repository** — Use the structure and files from section 4.
 2. **Provision secrets** — Create SealedSecrets (or use your secrets operator) for database credentials, SFTP keys, image-pull credentials, and TLS certificates.
 3. **Register in ArgoCD** — Create an ArgoCD Application that points at your app-of-apps repository (the "root" application). ArgoCD will render the chart, producing the ApplicationSet.
 4. **Sync** — ArgoCD detects the ApplicationSet, generates one Application per entry in `applications[]`, renders each app's Helm chart with the merged values, and applies the resources to the cluster.
@@ -561,44 +576,33 @@ deployments:
 
 ### 6.2 Log Configuration
 
-Override root log level and per-package loggers (rendered into the chart's default ConfigMap):
+The `logConfig` values are present in the chart defaults, but the current chart templates do not render them into a ConfigMap. Changing these values alone does not affect application logging. Configure logging through the application settings supplied to the relevant component instead.
+
+### 6.3 `JAVA_OPTS` via ConfigMap
+
+Set JVM options for a component by adding `JAVA_OPTS` to a ConfigMap listed in that component's `config_maps`. For example:
 
 ```yaml
-logConfig:
-  root:
-    level: WARN
-  loggers:
-    - name: se.skltp.tak
-      level: INFO
-    - name: org.springframework.web
-      level: WARN
-    - name: org.apache.cxf
-      level: WARN
-    - name: org.hibernate
-      level: WARN
-```
-
-### 6.3 JAVA_OPTS via ConfigMap
-
-Increase heap size for tak-web and tak-services:
-
-```yaml
-# In templates/configmaps/tak-web-configmap.yaml:
+# In an environment-specific ConfigMap consumed by tak-web:
 data:
   JAVA_OPTS: "-Xmx3g"
 
-# In templates/configmaps/tak-services-configmap.yaml:
+# In an environment-specific ConfigMap consumed by tak-services:
 data:
   JAVA_OPTS: "-Xmx3g -Dorg.apache.cxf.stax.maxChildElements=200000"
 ```
+
+The application container entrypoints read `JAVA_OPTS`; `CATALINA_OPTS` is not used.
 
 ### 6.4 Export CronJob Schedule
 
 ```yaml
 exportCronJob:
   schedule: "30 2 * * *"           # Run daily at 02:30
-  nodePattern: "^my-cluster-node"  # Restrict to specific nodes
+  nodePattern: "^my-cluster-node"  # Skip export when the scheduled node does not match
 ```
+
+`nodePattern` is checked by the job after Kubernetes schedules its pod. It is not a node selector.
 
 ### 6.5 TAK Monitor — Custom Reset Targets
 
@@ -612,10 +616,8 @@ takMonitor:
     nodes:
       - label: app.kubernetes.io/name=tak-services
         url: "http://0.0.0.0:8080/tak-services/reset/pv"
-      - label: app.kubernetes.io/name=vp
-        url: "http://0.0.0.0:23000/resetcache"
-      - label: app.kubernetes.io/name=kat-application
-        url: "http://0.0.0.0:8082/kat/resetcache"
+      - label: app.kubernetes.io/name=consumer-service
+        url: "http://0.0.0.0:8080/resetcache"
 ```
 
 ### 6.6 IP Whitelist
@@ -663,4 +665,3 @@ data:
 [//]: # (Reference links)
 
 [Helm Values Reference]: <helm_values.md>
-

@@ -1,6 +1,6 @@
 # Helm Values Reference
 
-This page documents every configurable value in `helm/values.yaml` for the TAK (Tjänsteadresseringskatalogen) Helm chart.
+This page describes the values in `helm/values.yaml` for the TAK (Tjänsteadresseringskatalogen) Helm chart. It also notes values that are currently present in defaults but are not consumed by the chart templates.
 
 ---
 
@@ -8,17 +8,17 @@ This page documents every configurable value in `helm/values.yaml` for the TAK (
 
 | Key          | Description                                                                                                                                                                           |
 |--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `repository` | Container image registry prefix (e.g. `docker.drift.inera.se/ntjp/`). Prepended to the image name when constructing the full image reference. **Must be overridden per environment.** |
+| `repository` | Container image registry prefix (for example, `registry.example.org/tak/`). Prepended to the image name when constructing the full image reference. Set it to a registry accessible from the target cluster. |
 
 ---
 
 ## ingressroute
 
-Traefik IngressRoute hostname. **Must be overridden per environment.**
+Traefik IngressRoute hostname. Set this to a hostname configured for the target environment.
 
 | Key                        | Description                                                                                             |
 |----------------------------|---------------------------------------------------------------------------------------------------------|
-| `ingressroute.bksHostName` | Base hostname for the TAK ingress (e.g. `tak.prod.ntjp.se`). Used in the IngressRoute rule for routing. |
+| `ingressroute.bksHostName` | Base hostname for the TAK ingress (for example, `tak.example.org`). Used in the IngressRoute rules. |
 
 ---
 
@@ -64,7 +64,9 @@ Kubernetes CronJob settings for the TAK data export (tak-integration).
 |-----------------------------|-------------------------------------------------------------------------------------------------|
 | `exportCronJob.schedule`    | Cron expression defining when the export job runs. **Override to enable the CronJob.**          |
 | `exportCronJob.timeZone`    | IANA time zone for the cron schedule (requires Kubernetes ≥ 1.27). Default: `Europe/Stockholm`. |
-| `exportCronJob.nodePattern` | Node selector pattern to restrict execution to certain nodes. Override per environment.         |
+| `exportCronJob.nodePattern` | Optional regular expression matched against the node name when the job starts. A non-matching node causes the job to skip the export; it does not constrain Kubernetes scheduling. |
+
+The export CronJob uses the `cooperation-keys` Secret, mounted at `/home/groovy/.ssh`. Configure the SFTP private-key path with `TAK_EXPORT_SFTP_KEYFILE` and provide the required export and database settings through the configured environment variables.
 
 ---
 
@@ -82,7 +84,7 @@ Per-component deployment configuration. Each sub-key (`takweb`, `takservices`, `
 | `deployments.takweb.environment.variables._default_config_maps` | List of ConfigMap names whose keys are injected as environment variables by default.                                                                  |
 | `deployments.takweb.environment.variables.config_maps`          | Additional ConfigMap names to inject. Override per environment.                                                                                       |
 | `deployments.takweb.environment.variables.secrets`              | Kubernetes Secret names whose keys are injected as environment variables. Override per environment.                                                   |
-| `deployments.takweb.environment.variables.map`                  | Inline key-value pairs injected as environment variables (e.g. `CATALINA_OPTS`).                                                                      |
+| `deployments.takweb.environment.variables.map`                  | Present in the default values, but currently not rendered by the chart templates. Use a ConfigMap or Secret for environment variables.                |
 
 ### deployments.takservices
 
@@ -94,7 +96,7 @@ Per-component deployment configuration. Each sub-key (`takweb`, `takservices`, `
 | `deployments.takservices.environment.variables._default_config_maps` | List of ConfigMap names whose keys are injected as environment variables by default.                |
 | `deployments.takservices.environment.variables.config_maps`          | Additional ConfigMap names to inject. Override per environment.                                     |
 | `deployments.takservices.environment.variables.secrets`              | Kubernetes Secret names whose keys are injected as environment variables. Override per environment. |
-| `deployments.takservices.environment.variables.map`                  | Inline key-value pairs injected as environment variables.                                           |
+| `deployments.takservices.environment.variables.map`                  | Present in the default values, but currently not rendered by the chart templates. Use a ConfigMap or Secret for environment variables.                |
 
 ### deployments.takmonitor
 
@@ -106,7 +108,7 @@ Per-component deployment configuration. Each sub-key (`takweb`, `takservices`, `
 | `deployments.takmonitor.environment.variables._default_config_maps` | List of ConfigMap names whose keys are injected as environment variables by default.                |
 | `deployments.takmonitor.environment.variables.config_maps`          | Additional ConfigMap names to inject. Override per environment.                                     |
 | `deployments.takmonitor.environment.variables.secrets`              | Kubernetes Secret names whose keys are injected as environment variables. Override per environment. |
-| `deployments.takmonitor.environment.variables.map`                  | Inline key-value pairs injected as environment variables (e.g. `CATALINA_OPTS`).                    |
+| `deployments.takmonitor.environment.variables.map`                  | Present in the default values, but currently not rendered by the chart templates. Use a ConfigMap or Secret for environment variables.                |
 
 ### deployments.takintegration
 
@@ -116,7 +118,7 @@ Per-component deployment configuration. Each sub-key (`takweb`, `takservices`, `
 | `deployments.takintegration.environment.variables._default_config_maps` | List of ConfigMap names whose keys are injected as environment variables by default.                |
 | `deployments.takintegration.environment.variables.config_maps`          | Additional ConfigMap names to inject. Override per environment.                                     |
 | `deployments.takintegration.environment.variables.secrets`              | Kubernetes Secret names whose keys are injected as environment variables. Override per environment. |
-| `deployments.takintegration.environment.variables.map`                  | Inline key-value pairs injected as environment variables (e.g. `CATALINA_OPTS`).                    |
+| `deployments.takintegration.environment.variables.map`                  | Present in the default values, but currently not rendered by the chart templates. Use a ConfigMap or Secret for environment variables.                |
 
 ---
 
@@ -195,13 +197,13 @@ TAK Monitor configuration rendered into `tak-monitor-configmap-default`. Control
 |---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `takMonitor.reset.usePodLookup` | When `true`, the monitor discovers pods via Kubernetes API using label selectors rather than static URLs.                                                                              |
 | `takMonitor.reset.podNamespace` | Kubernetes namespace used for pod lookup. Supports template expressions (e.g. `{{ .Release.Namespace }}`).                                                                             |
-| `takMonitor.reset.nodes`        | List of downstream services whose caches should be reset. Each entry has `label` (pod label selector) and `url` (reset endpoint URL where `0.0.0.0` is replaced by discovered pod IP). |
+| `takMonitor.reset.nodes`        | List of services whose caches should be reset. Each entry has `label` (pod label selector) and `url` (reset endpoint URL where `0.0.0.0` is replaced by the discovered pod IP when pod lookup is enabled). |
 
 ---
 
 ## logConfig
 
-Log4j2 / ECS logging configuration rendered into ConfigMaps consumed by all TAK components.
+Log4j2 / ECS logging settings present in `helm/values.yaml`. The current chart templates do not render these values into a ConfigMap, so changing them alone does not change application logging.
 
 | Key                                | Description                                                                            |
 |------------------------------------|----------------------------------------------------------------------------------------|
