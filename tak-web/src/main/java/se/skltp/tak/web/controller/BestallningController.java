@@ -27,6 +27,7 @@ import se.skltp.tak.web.exception.CustomSSLConfigurationException;
 import se.skltp.tak.web.exception.MasstakningException;
 import se.skltp.tak.web.service.BestallningService;
 import se.skltp.tak.web.service.BestallningsStodetConnectionService;
+import se.skltp.tak.web.service.ConfigurationService;
 import se.skltp.tak.web.service.MasstakningService;
 import se.skltp.tak.web.util.PythonStyleJsonWriter;
 
@@ -58,19 +59,21 @@ public class BestallningController {
     private static final String SESSION_BESTALLNING = "bestallning";
 
     private final BestallningService bestallningService;
-    private static final String DEFAULT_MASSTAKNING_PLATTFORM = "NTJP-PROD";
 
     private final BestallningsStodetConnectionService bestallningsStodetConnectionService;
     private final MasstakningService masstakningService;
+    private final ConfigurationService configurationService;
     private final long maxFormPostSize;
 
     public BestallningController(BestallningService bestallningService,
                                  BestallningsStodetConnectionService bestallningsStodetConnectionService,
                                  MasstakningService masstakningService,
+                                 ConfigurationService configurationService,
                                  @Value("${server.tomcat.max-http-form-post-size:2MB}") DataSize maxFormPostSize) {
         this.bestallningService = bestallningService;
         this.bestallningsStodetConnectionService = bestallningsStodetConnectionService;
         this.masstakningService = masstakningService;
+        this.configurationService = configurationService;
         this.maxFormPostSize = maxFormPostSize.toBytes();
     }
 
@@ -149,10 +152,9 @@ public class BestallningController {
     @PostMapping("/bestallning/masstakning")
     public String createFromMasstakning(Model model,
                                         @RequestParam(required = false) MultipartFile file,
-                                        @RequestParam(defaultValue = DEFAULT_MASSTAKNING_PLATTFORM) String plattform,
                                         @RequestParam(defaultValue = MasstakningService.ACTION_TAKA) String action) {
         checkAdministratorRole();
-        model.addAttribute("masstakningPlattform", plattform);
+        String plattform = configurationService.getPlatform();
         model.addAttribute("masstakningAction", action);
         try {
             if (file == null || file.isEmpty()) {
@@ -179,11 +181,7 @@ public class BestallningController {
         boolean administrator = isAdministrator();
         model.addAttribute("administrator", administrator);
         if (!administrator) return;
-        model.addAttribute("masstakningPlattformar", MasstakningService.PLATTFORMAR);
         model.addAttribute("masstakningActions", List.of(MasstakningService.ACTION_TAKA, MasstakningService.ACTION_AVTAKA));
-        if (!model.containsAttribute("masstakningPlattform")) {
-            model.addAttribute("masstakningPlattform", DEFAULT_MASSTAKNING_PLATTFORM);
-        }
         if (!model.containsAttribute("masstakningAction")) {
             model.addAttribute("masstakningAction", MasstakningService.ACTION_TAKA);
         }

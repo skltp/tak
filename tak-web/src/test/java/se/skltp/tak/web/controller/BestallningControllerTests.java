@@ -94,10 +94,11 @@ class BestallningControllerTests {
     @Test
     @WithMockUser(username = TestSecurityConfig.ADMIN_USER, roles = {"ADMIN"})
     void masstakningShownForAdminTest() throws Exception {
+        when(configurationService.getPlatform()).thenReturn("NTJP-PROD");
         mockMvc.perform(get("/bestallning"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("MassTAKning från excel")))
-                .andExpect(content().string(containsString("<option value=\"NTJP-PROD\" selected=\"selected\">")))
+                .andExpect(content().string(containsString("<span id=\"masstakning-plattform\">NTJP-PROD</span>")))
                 .andExpect(content().string(containsString("<option value=\"TAKA\" selected=\"selected\">")));
     }
 
@@ -106,10 +107,11 @@ class BestallningControllerTests {
     void masstakningFillsBestallningTest() throws Exception {
         LinkedHashMap<String, Object> takOrder = new LinkedHashMap<>();
         takOrder.put("plattform", "NTJP-QA");
+        when(configurationService.getPlatform()).thenReturn("NTJP-QA");
         when(masstakningService.createTakOrder(any(), eq("NTJP-QA"), eq("AV-TAKA"))).thenReturn(takOrder);
         MockMultipartFile file = new MockMultipartFile("file", "region.xlsx", "application/octet-stream", new byte[]{1});
 
-        mockMvc.perform(multipart("/bestallning/masstakning").file(file).param("plattform", "NTJP-QA").param("action", "AV-TAKA"))
+        mockMvc.perform(multipart("/bestallning/masstakning").file(file).param("action", "AV-TAKA"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("&quot;plattform&quot;: &quot;NTJP-QA&quot;")))
                 .andExpect(content().string(containsString("Beställning skapad från region.xlsx (NTJP-QA, AV-TAKA)")))
@@ -119,20 +121,21 @@ class BestallningControllerTests {
     @Test
     @WithMockUser(username = TestSecurityConfig.ADMIN_USER, roles = {"ADMIN"})
     void masstakningErrorShownAndKeepsSelectionsTest() throws Exception {
+        when(configurationService.getPlatform()).thenReturn("SLL-PROD");
         when(masstakningService.createTakOrder(any(), any(), any())).thenThrow(new MasstakningException("Fel i excel"));
         MockMultipartFile file = new MockMultipartFile("file", "fel.xlsx", "application/octet-stream", new byte[]{1});
 
-        mockMvc.perform(multipart("/bestallning/masstakning").file(file).param("plattform", "SLL-PROD").param("action", "AV-TAKA"))
+        mockMvc.perform(multipart("/bestallning/masstakning").file(file).param("action", "AV-TAKA"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Fel i excel")))
-                .andExpect(content().string(containsString("<option value=\"SLL-PROD\" selected=\"selected\">")))
+                .andExpect(content().string(containsString("<span id=\"masstakning-plattform\">SLL-PROD</span>")))
                 .andExpect(content().string(containsString("<option value=\"AV-TAKA\" selected=\"selected\">")));
     }
 
     @Test
     @WithMockUser(username = TestSecurityConfig.ADMIN_USER, roles = {"ADMIN"})
     void masstakningMissingFileShowsErrorTest() throws Exception {
-        mockMvc.perform(multipart("/bestallning/masstakning").param("plattform", "NTJP-PROD").param("action", "TAKA"))
+        mockMvc.perform(multipart("/bestallning/masstakning").param("action", "TAKA"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Ingen excel-fil har angetts.")));
         verifyNoInteractions(masstakningService);

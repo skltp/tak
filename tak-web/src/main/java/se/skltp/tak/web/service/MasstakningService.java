@@ -45,7 +45,6 @@ public class MasstakningService {
 
     public static final String ACTION_TAKA = "TAKA";
     public static final String ACTION_AVTAKA = "AV-TAKA";
-    public static final List<String> PLATTFORMAR = List.of("NTJP-PROD", "NTJP-QA", "SLL-PROD", "SLL-QA");
 
     static final String SHEET_CONTRACTS = "Tjänstekontrakt";
     static final String SHEET_PRODUCERS = "Producenter";
@@ -64,7 +63,13 @@ public class MasstakningService {
     // The time zone offset is intentionally hardcoded to +0100, the same as in the original Python script
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'+0100'");
 
+    private final ConfigurationService configurationService;
+
     private Clock clock = Clock.system(ZoneId.of("Europe/Stockholm"));
+
+    public MasstakningService(ConfigurationService configurationService) {
+        this.configurationService = configurationService;
+    }
 
     void setClock(Clock clock) {
         this.clock = clock;
@@ -79,7 +84,7 @@ public class MasstakningService {
      * @return the TakOrder as an ordered map
      */
     public Map<String, Object> createTakOrder(byte[] excelFile, String plattform, String action) {
-        if (!PLATTFORMAR.contains(plattform)) {
+        if (plattform == null || !plattform.equals(configurationService.getPlatform())) {
             throw new MasstakningException("Okänd TP miljö: " + plattform);
         }
         if (!ACTION_TAKA.equals(action) && !ACTION_AVTAKA.equals(action)) {
