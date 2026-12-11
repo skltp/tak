@@ -29,10 +29,10 @@ mvn clean package
 
 Spring Boot-applikationerna kan köras med profilen `dev` från en IDE eller med Maven. `tak-web` använder port `9090` i utvecklingsprofilen; övriga applikationers portar kan konfigureras via deras Spring-inställningar.
 
-För en lokal containerbaserad miljö, granska de miljöspecifika inställningarna i `docker-compose.yml` och bygg applikationsartefakterna enligt steget ovan. Starta sedan Compose:
+`docker-compose.yml` är endast avsedd för lokal utveckling och används inte vid byggen eller driftsättning. Bygg applikationsartefakterna enligt steget ovan och starta sedan Compose:
 
 ```shell
 docker compose up --build
 ```
 
-Compose-filen startar `tak-web`, `tak-services`, `tak-monitor`, MySQL och phpMyAdmin. Dataexportjobbet ingår inte. För att köra exportjobbet i Kubernetes konfigurerar du den valfria CronJob-resursen i Helm-värdena.
+Compose-filen startar `tak-web`, `tak-services`, `tak-monitor`, MySQL och phpMyAdmin (http://localhost:8081, logga in med databasanvändaren från Compose-filen). Dataexportjobbet ingår inte. För att köra exportjobbet i Kubernetes konfigurerar du den valfria CronJob-resursen i Helm-värdena.
