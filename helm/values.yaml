@@ -1,4 +1,4 @@
-repository: docker.drift.inera.se/ntjp/
+repository: registry.example.org/tak/ # This should be overridden and set in your environment's config.
 
 ingressroute:
   bksHostName: base.env.url # This should be overridden and set to your environment's base name.
@@ -289,7 +289,7 @@ probes_web:
 
 git:
     commit:
-        hash: "afg6568aa"
+        hash: "placeholder"
 
 tls:
   bundle:
