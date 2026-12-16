@@ -45,8 +45,6 @@ deployments:
           # Nothing yet.
         secrets:
           # Nothing yet.
-        map: 
-          CATALINA_OPTS: "-XX:MaxRAMPercentage=75 -Dspring.profiles.active=production,setSecureSessions"
 
   takservices:
     replicaCount: 1
@@ -87,8 +85,6 @@ deployments:
           # Nothing yet.
         secrets:
           # Nothing yet.
-        map: 
-          CATALINA_OPTS: "-XX:MaxRAMPercentage=75 -Xmx384m -Dspring.profiles.active=production"
 
   takintegration:
     elasticGrokFilter: cronjob
@@ -100,8 +96,6 @@ deployments:
           # Nothing yet. Override to supply your own values.
         secrets:
           # Nothing yet.
-        map: 
-          CATALINA_OPTS: "-XX:MaxRAMPercentage=75 -Dspring.profiles.active=production"
 
 #----------------------
 # Shared TAK configuration (tak-configmap-default)
@@ -124,7 +118,6 @@ management:
     - metrics
     - info
     - prometheus
-  endpointPrometheusEnabled: "true"
 
 server:
   tomcat:

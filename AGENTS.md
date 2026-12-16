@@ -96,7 +96,6 @@ The current build contract that pipelines should follow:
 When cleaning up legacy pipeline steps, remove anything that no longer matches this contract, such as:
 
 - WAR, Tomcat, RPM or RHEL host deployment steps, and steps that copy `tak-application.properties` overrides to `TAK_HOME`
-- `CATALINA_OPTS` (the containers read `JAVA_OPTS`)
 - use of `docker-compose.yml` (local development only)
 - stale parameters, credential references, hostnames or SonarQube settings that duplicate or contradict `Jenkins.properties`
 

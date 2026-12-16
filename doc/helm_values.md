@@ -152,7 +152,7 @@ Spring Boot Actuator / management endpoint configuration.
 |------------------------------------------|---------------------------------------------------------------------------------------------|
 | `management.serverPort`                  | Port for the management / Actuator HTTP server. Maps to `MANAGEMENT_SERVER_PORT`.           |
 | `management.endpointsWebExposureInclude` | List of Actuator endpoint IDs to expose over HTTP (e.g. `health`, `metrics`, `prometheus`). |
-| `management.endpointPrometheusEnabled`   | Enable the Prometheus metrics scrape endpoint.                                              |
+| `management.endpointPrometheusAccess`   | Set to "read-only" to Enable the Prometheus metrics scrape endpoint, with limited read-only operation.                                              |
 
 ---
 

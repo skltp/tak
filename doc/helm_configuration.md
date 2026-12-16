@@ -592,7 +592,7 @@ data:
   JAVA_OPTS: "-Xmx3g -Dorg.apache.cxf.stax.maxChildElements=200000"
 ```
 
-The application container entrypoints read `JAVA_OPTS`; `CATALINA_OPTS` is not used.
+The application container entrypoints read `JAVA_OPTS`.
 
 ### 6.4 Export CronJob Schedule
 
