@@ -26,12 +26,14 @@ public class WebServiceConfig {
 
     private final TakSyncService takSyncService;  // Assuming you have TakSyncService as a dependency
     private final SoapServicePublisher publisher;
+    private final Bus bus;
 
     public WebServiceConfig(@Value("${tak.services.log-incoming-requests:false}")
                                 boolean logIncomingRequests,
                             TakSyncService takSyncService,
                             Bus bus) {
         this.takSyncService = takSyncService;
+        this.bus = bus;
         this.publisher = new SoapServicePublisher(bus, logIncomingRequests);
     }
 
@@ -105,6 +107,7 @@ public class WebServiceConfig {
                                    JacksonJsonProvider jsonProvider) {
         ResetPVCacheRESTService resetPVCacheRESTService = new ResetPVCacheRESTService(takSyncService, takPublishVersion);
         JAXRSServerFactoryBean factory = new JAXRSServerFactoryBean();
+        factory.setBus(bus);
         factory.setServiceBean(resetPVCacheRESTService);
         factory.setAddress("/reset/pv");
         factory.setProvider(jsonProvider);
@@ -116,6 +119,7 @@ public class WebServiceConfig {
                                     JacksonJsonProvider jsonProvider) {
         ExportTakData exportTakDataRESTService = new ExportTakData(pubVersionDao);
         JAXRSServerFactoryBean factory = new JAXRSServerFactoryBean();
+        factory.setBus(bus);
         factory.setServiceBean(exportTakDataRESTService);
         factory.setAddress("/export/pv");
         factory.setProvider(jsonProvider);
