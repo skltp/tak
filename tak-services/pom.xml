@@ -17,6 +17,7 @@
   </properties>
 
   <dependencies>
+    <!-- Internal TAK-project inheritance -->
     <dependency>
       <groupId>se.skltp.tak</groupId>
       <artifactId>tak-schemas</artifactId>
@@ -27,10 +28,18 @@
       <artifactId>tak-core</artifactId>
       <version>${project.version}</version>
     </dependency>
+
+    <!-- Spring Boot and/or Spring Framework -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-data-jdbc</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!-- Spring Boot and CXF overlap deps -->
     <dependency>
       <groupId>org.apache.cxf</groupId>
       <artifactId>cxf-spring-boot-starter-jaxws</artifactId>
@@ -53,10 +62,14 @@
       <groupId>org.apache.cxf</groupId>
       <artifactId>cxf-rt-rs-extension-providers</artifactId>
     </dependency>
+
+    <!-- Jaxb -->
     <dependency>
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
     </dependency>
+
+    <!-- Jakarta deps -->
     <dependency>
       <groupId>jakarta.xml.ws</groupId>
       <artifactId>jakarta.xml.ws-api</artifactId>
@@ -65,10 +78,17 @@
       <groupId>jakarta.xml.bind</groupId>
       <artifactId>jakarta.xml.bind-api</artifactId>
     </dependency>
+
+    <!-- Test scope deps -->
     <dependency>
       <groupId>org.dbunit</groupId>
       <artifactId>dbunit</artifactId>
       <!-- VERSION handled by Project top-level pom. -->
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.cxf</groupId>
+      <artifactId>cxf-rt-features-logging</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
