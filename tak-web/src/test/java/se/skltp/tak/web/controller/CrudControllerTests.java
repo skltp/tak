@@ -10,11 +10,15 @@ package se.skltp.tak.web.controller;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
@@ -44,14 +48,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 // Test the CrudController with custom input validation but everything else mocked
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 @WebMvcTest(controllers = CrudController.class,
         includeFilters = @ComponentScan.Filter(value = EntityValidator.class, type = FilterType.ASSIGNABLE_TYPE))
 @Import(TestSecurityConfig.class)
-public class CrudControllerTests {
+class CrudControllerTests {
 
     private static final String TEST_USER = "TEST_USER";
 
-    private MockMvc mockMvc;
+    private final MockMvc mockMvc;
 
     @MockitoBean
     private AnvandareService anvandareServiceMock;
@@ -100,7 +106,7 @@ public class CrudControllerTests {
     }
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         // Mock SecurityContext and Authentication
         securityContextMock = Mockito.mockStatic(SecurityContext.class);
         when(authentication.getName()).thenReturn(TEST_USER);
@@ -120,13 +126,13 @@ public class CrudControllerTests {
     }
 
     @AfterEach
-    public void teardown() {
+    void teardown() {
         securityContextMock.close();
     }
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void indexListTest () throws Exception {
+    void indexListTest () throws Exception {
         ArrayList<Filtercategorization> mockListContents = new ArrayList<>();
         PagedEntityList<Filtercategorization> mockList = new PagedEntityList<>(mockListContents, 0, 0, 10);
         when(filterCategorizationServiceMock.getEntityList(anyInt(), anyInt(), anyList(), anyString(), eq(false), eq(false)))
@@ -139,7 +145,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void showSetsInstanceToModelTest () throws Exception {
+    void showSetsInstanceToModelTest () throws Exception {
         LogiskAdress mockLA = new LogiskAdress();
         mockLA.setId(42L);
         mockLA.setHsaId("ADRESS-42");
@@ -152,7 +158,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void showRedirectsToListOnWrongIdTest () throws Exception {
+    void showRedirectsToListOnWrongIdTest () throws Exception {
         when(logiskAdressServiceMock.findById(eq(313L))).thenReturn(Optional.empty());
 
         mockMvc.perform(get("/logiskAdress/313")).andDo(print())
@@ -163,7 +169,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void createStoresUserTest () throws Exception {
+    void createStoresUserTest () throws Exception {
         mockMvc.perform(post("/rivTaProfil/create")
                         .param("namn", "TEST_NAMN")
                         .param("beskrivning", "TEST_BESKRIVNING")
@@ -175,7 +181,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void updatePreservesPubVersionTest () throws Exception {
+    void updatePreservesPubVersionTest () throws Exception {
         RivTaProfil mockProfil = new RivTaProfil();
         mockProfil.setId(11);
         mockProfil.setPubVersion("3");
@@ -196,7 +202,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void createSetsFlashAttributeTest () throws Exception {
+    void createSetsFlashAttributeTest () throws Exception {
         Tjanstekomponent mockTk = new Tjanstekomponent();
         mockTk.setId(33L);
         when(tjanstekomponentServiceMock.add(any(Tjanstekomponent.class), anyString())).thenReturn(mockTk);
@@ -212,7 +218,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void updateSetsFlashAttributeTest () throws Exception {
+    void updateSetsFlashAttributeTest () throws Exception {
         when(tjanstekomponentServiceMock.getId(any(Tjanstekomponent.class))).thenReturn(42L);
         when(tjanstekomponentServiceMock.findById(anyLong())).thenReturn(Optional.of(new Tjanstekomponent()));
         mockMvc.perform(post("/tjanstekomponent/update")
@@ -230,7 +236,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateCorrectAnropsAdressTest () throws Exception {
+    void validateCorrectAnropsAdressTest () throws Exception {
         mockMvc.perform(post("/anropsadress/create")
                         .param("adress", "https://example.com/soap-service")
                         .param("tjanstekomponent.id", "2")
@@ -243,7 +249,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateDuplicateConstraintTest () throws Exception {
+    void validateDuplicateConstraintTest () throws Exception {
         when(anropsAdressServiceMock.hasDuplicate(any(AnropsAdress.class))).thenReturn(true);
         mockMvc.perform(post("/anropsadress/create")
                         .param("adress", "https://example.com/soap")
@@ -256,7 +262,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void checkForMappingErrorsTest () throws Exception {
+    void checkForMappingErrorsTest () throws Exception {
         mockMvc.perform(post("/anropsadress/create")
                         .param("adress", "https://example.com/soap-service")
                         .param("tjanstekomponent.id", "fel")
@@ -268,7 +274,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateAnropsaAdressFormatTest () throws Exception {
+    void validateAnropsaAdressFormatTest () throws Exception {
         mockMvc.perform(post("/anropsadress/create")
                         .param("adress", "https://söap.example.com")
                         .param("tjanstekomponent.id", "4")
@@ -281,7 +287,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateLengthTest () throws Exception {
+    void validateLengthTest () throws Exception {
         mockMvc.perform(post("/anropsadress/update")
                         .param("id", "55")
                         .param("version", "3")
@@ -296,7 +302,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void objectOptimisticLockingFailureExceptionMessageTest () throws Exception {
+    void objectOptimisticLockingFailureExceptionMessageTest () throws Exception {
         when(tjanstekomponentServiceMock.getId(any(Tjanstekomponent.class))).thenAnswer(i -> ((Tjanstekomponent) i.getArguments()[0]).getId());
         when(tjanstekomponentServiceMock.findById(anyLong())).thenReturn(Optional.of(new Tjanstekomponent()));
         when(tjanstekomponentServiceMock.update(any(Tjanstekomponent.class), any(String.class)))
@@ -315,7 +321,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void missingIdWithUpdateTest () throws Exception {
+    void missingIdWithUpdateTest () throws Exception {
         when(anropsAdressServiceMock.getId(any(AnropsAdress.class))).thenReturn(0L);
         mockMvc.perform(post("/anropsadress/update")
                         .param("version", "3")
@@ -330,7 +336,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void unknownIdWithUpdateTest () throws Exception {
+    void unknownIdWithUpdateTest () throws Exception {
         when(anropsAdressServiceMock.getId(any(AnropsAdress.class))).thenAnswer(i -> ((AnropsAdress)i.getArguments()[0]).getId());
         when(anropsAdressServiceMock.findById(313)).thenReturn(Optional.empty());
         mockMvc.perform(post("/anropsadress/update")
@@ -347,7 +353,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateLeadingSpaceTest () throws Exception {
+    void validateLeadingSpaceTest () throws Exception {
         mockMvc.perform(post("/anropsbehorighet/create")
                         .param("integrationsavtal", " Avtal")
                         .param("tjanstekonsument.id", "4")
@@ -363,7 +369,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateDateOrderTest () throws Exception {
+    void validateDateOrderTest () throws Exception {
         mockMvc.perform(post("/anropsbehorighet/create")
                         .param("integrationsavtal", "Avtal")
                         .param("tjanstekonsument.id", "4")
@@ -379,7 +385,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateWildcardLogiskAdressTest () throws Exception {
+    void validateWildcardLogiskAdressTest () throws Exception {
         mockMvc.perform(post("/logiskAdress/create")
                         .param("hsaId", "*")
                         .param("beskrivning", "Standardvägval")
@@ -391,7 +397,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateCorrectHsaIdTest () throws Exception {
+    void validateCorrectHsaIdTest () throws Exception {
         mockMvc.perform(post("/tjanstekomponent/create")
                         .param("hsaId", "SE0123456789-ABC_xyz")
                         .param("beskrivning", "Godkända tecken")
@@ -403,7 +409,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateIncorrectHsaIdTest () throws Exception {
+    void validateIncorrectHsaIdTest () throws Exception {
         mockMvc.perform(post("/logiskAdress/create")
                         .param("hsaId", "HSA:ID-123")
                         .param("beskrivning", "Ogiltigt tecken")
@@ -415,7 +421,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateCorrectNamnrymdTest () throws Exception {
+    void validateCorrectNamnrymdTest () throws Exception {
         mockMvc.perform(post("/tjanstekontrakt/create")
                         .param("namnrymd", "urn:riv:clinicalprocess:activity:actions:GetActivitiesResponder:1")
                         .param("beskrivning", "Godkända tecken")
@@ -427,7 +433,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void validateIncorrectNamnrymdTest () throws Exception {
+    void validateIncorrectNamnrymdTest () throws Exception {
         mockMvc.perform(post("/tjanstekontrakt/create")
                         .param("namnrymd", "urn:riv:clinicalprocess:activity:actions: GetActivitiesResponder:1")
                         .param("beskrivning", "Innehåller mellanslag")
@@ -441,7 +447,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void createFilterSetsAnropsbehorighetAndServiceDomainTest () throws Exception {
+    void createFilterSetsAnropsbehorighetAndServiceDomainTest () throws Exception {
         when(anropsBehorighetServiceMock.getAnropsbehorighet(3L, 2L, 1L))
                 .thenReturn(new Anropsbehorighet());
         when(filterServiceMock.add(any(), any())).thenReturn(new Filter());
@@ -465,7 +471,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void createFilterIllegalIdTest () throws Exception {
+    void createFilterIllegalIdTest () throws Exception {
         when(anropsBehorighetServiceMock.getAnropsbehorighet(3L, 2L, 1L))
                 .thenReturn(new Anropsbehorighet());
         when(filterServiceMock.add(any(), any())).thenReturn(new Filter());
@@ -483,7 +489,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void createFilterDuplicateTest () throws Exception {
+    void createFilterDuplicateTest () throws Exception {
         when(anropsBehorighetServiceMock.getAnropsbehorighet(3L, 2L, 1L))
                 .thenReturn(new Anropsbehorighet());
         when(filterServiceMock.hasDuplicate(any(Filter.class))).thenReturn(true);
@@ -502,7 +508,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = "testuser", roles = {"USER"})
-    public void updateFilterSetsAnropsbehorighetAndServiceDomainTest() throws Exception {
+    void updateFilterSetsAnropsbehorighetAndServiceDomainTest() throws Exception {
         when(filterServiceMock.getId(any(Filter.class))).thenReturn(42L);
         Anropsbehorighet mockAb = new Anropsbehorighet();
         mockAb.setId(42L);
@@ -534,7 +540,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void updateFilterNoAnropsbehorighetTest () throws Exception {
+    void updateFilterNoAnropsbehorighetTest () throws Exception {
         when(anropsBehorighetServiceMock.getAnropsbehorighet(anyLong(),anyLong(),anyLong())).thenReturn(null);
 
         mockMvc.perform(post("/filter/update")
@@ -551,7 +557,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void deleteTest () throws Exception {
+    void deleteTest () throws Exception {
         when(vagvalServiceMock.findById(4)).thenReturn(Optional.of(new Vagval()));
         when(vagvalServiceMock.delete(eq(4L), anyString())).thenReturn(true);
 
@@ -566,7 +572,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void deleteConstraintFailedTest () throws Exception {
+    void deleteConstraintFailedTest () throws Exception {
         when(anropsAdressServiceMock.findById(8L)).thenReturn(Optional.of(new AnropsAdress()));
         when(anropsAdressServiceMock.delete(eq(8L), anyString())).thenReturn(false);
 
@@ -582,7 +588,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void confirmDeleteChecksIfUserAllowedTest() throws Exception {
+    void confirmDeleteChecksIfUserAllowedTest() throws Exception {
         Anropsbehorighet mockAb = Mockito.mock(Anropsbehorighet.class);
         when(mockAb.toString()).thenReturn("TEST_AB");
         when(anropsBehorighetServiceMock.findById(anyLong())).thenReturn(Optional.of(mockAb));
@@ -601,7 +607,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void confirmDeleteWithNothingSelectedTest() throws Exception {
+    void confirmDeleteWithNothingSelectedTest() throws Exception {
         mockMvc.perform(post("/anropsbehorighet/confirmDelete")
                 ).andDo(print())
                 .andExpect(status().isOk())
@@ -611,7 +617,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void confirmDeleteWhenNotAllowed() throws Exception {
+    void confirmDeleteWhenNotAllowed() throws Exception {
         Anropsbehorighet mockAb = Mockito.mock(Anropsbehorighet.class);
         when(mockAb.toString()).thenReturn("TEST_AB");
         when(anropsBehorighetServiceMock.findById(anyLong())).thenReturn(Optional.of(mockAb));
@@ -627,7 +633,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void bulkDeleteSuccessTest() throws Exception {
+    void bulkDeleteSuccessTest() throws Exception {
         when(anropsBehorighetServiceMock.delete(anyLong(), anyString())).thenReturn(true);
 
         mockMvc.perform(post("/anropsbehorighet/bulkDelete")
@@ -643,7 +649,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void bulkDeleteFailureTest() throws Exception {
+    void bulkDeleteFailureTest() throws Exception {
         when(anropsBehorighetServiceMock.delete(anyLong(), anyString())).thenReturn(false);
 
         mockMvc.perform(post("/anropsbehorighet/bulkDelete")
@@ -659,7 +665,7 @@ public class CrudControllerTests {
 
     @Test
     @WithMockUser(username = TEST_USER, roles = {"USER"})
-    public void bulkDeleteNothingToDeleteTest() throws Exception {
+    void bulkDeleteNothingToDeleteTest() throws Exception {
         when(anropsBehorighetServiceMock.delete(anyLong(), anyString())).thenReturn(true);
 
         mockMvc.perform(post("/anropsbehorighet/bulkDelete")

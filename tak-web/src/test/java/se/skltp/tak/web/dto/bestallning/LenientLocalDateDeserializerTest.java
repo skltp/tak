@@ -7,15 +7,15 @@
  */
 package se.skltp.tak.web.dto.bestallning;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.exc.InvalidFormatException;
 
-import java.io.IOException;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,7 +36,7 @@ class LenientLocalDateDeserializerTest {
     }
 
     @Test
-    void testDeserializeDateOnly() throws IOException {
+    void testDeserializeDateOnly() {
         when(jsonParser.getValueAsString()).thenReturn("2026-07-31");
 
         LocalDate result = deserializer.deserialize(jsonParser, context);
@@ -54,7 +54,7 @@ class LenientLocalDateDeserializerTest {
         "2022-05-24T12:00:01+0200, 2022-05-24",
         "2022-05-24T12:00:01-0500, 2022-05-24"
     })
-    void testDeserializeTimestampFormats(String input, String expectedDate) throws IOException {
+    void testDeserializeTimestampFormats(String input, String expectedDate) {
         when(jsonParser.getValueAsString()).thenReturn(input);
 
         LocalDate result = deserializer.deserialize(jsonParser, context);
@@ -68,7 +68,7 @@ class LenientLocalDateDeserializerTest {
         "2023-01-01T00:00:00+0000, 2023-01-01",
         "2022-12-31T00:00:01+0000, 2022-12-31"
     })
-    void testDeserializeAroundMidnightAndYearBoundary(String input, String expectedDate) throws IOException {
+    void testDeserializeAroundMidnightAndYearBoundary(String input, String expectedDate) {
         when(jsonParser.getValueAsString()).thenReturn(input);
 
         LocalDate result = deserializer.deserialize(jsonParser, context);
@@ -83,7 +83,7 @@ class LenientLocalDateDeserializerTest {
         "2000-01-01, 2000-01-01",
         "2099-12-31, 2099-12-31"
     })
-    void testDeserializeEdgeDates(String input, String expectedDate) throws IOException {
+    void testDeserializeEdgeDates(String input, String expectedDate) {
         when(jsonParser.getValueAsString()).thenReturn(input);
 
         LocalDate result = deserializer.deserialize(jsonParser, context);
@@ -92,7 +92,7 @@ class LenientLocalDateDeserializerTest {
     }
 
     @Test
-    void testDeserializeNull() throws IOException {
+    void testDeserializeNull() {
         when(jsonParser.getValueAsString()).thenReturn(null);
 
         LocalDate result = deserializer.deserialize(jsonParser, context);
@@ -101,7 +101,7 @@ class LenientLocalDateDeserializerTest {
     }
 
     @Test
-    void testDeserializeEmptyString() throws IOException {
+    void testDeserializeEmptyString() {
         when(jsonParser.getValueAsString()).thenReturn("");
 
         LocalDate result = deserializer.deserialize(jsonParser, context);
@@ -118,10 +118,10 @@ class LenientLocalDateDeserializerTest {
         "20260731",
         "abc"
     })
-    void testDeserializeInvalidFormat(String invalidInput) throws IOException {
+    void testDeserializeInvalidFormat(String invalidInput) {
         when(jsonParser.getValueAsString()).thenReturn(invalidInput);
 
-        IOException exception = assertThrows(IOException.class,
+        InvalidFormatException exception = assertThrows(InvalidFormatException.class,
             () -> deserializer.deserialize(jsonParser, context));
 
         assertTrue(exception.getMessage().contains("Cannot parse date"));
@@ -134,10 +134,10 @@ class LenientLocalDateDeserializerTest {
         "2026",
         "20"
     })
-    void testDeserializeShortString(String shortInput) throws IOException {
+    void testDeserializeShortString(String shortInput) {
         when(jsonParser.getValueAsString()).thenReturn(shortInput);
 
-        assertThrows(IOException.class, () -> deserializer.deserialize(jsonParser, context));
+        assertThrows(InvalidFormatException.class, () -> deserializer.deserialize(jsonParser, context));
     }
 }
 

@@ -19,7 +19,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import  com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,6 +32,7 @@ import se.skltp.tak.core.entity.RivTaProfil;
 import se.skltp.tak.core.entity.Tjanstekomponent;
 import se.skltp.tak.core.entity.Tjanstekontrakt;
 import se.skltp.tak.core.entity.Vagval;
+import tools.jackson.databind.json.JsonMapper;
 
 
 public class PublishedVersionCache {
@@ -67,7 +67,7 @@ public class PublishedVersionCache {
 
 	@SuppressWarnings("unchecked")
 	private void initCache(InputStream json) {
-		ObjectMapper mapper = new ObjectMapper();
+		JsonMapper mapper = new JsonMapper();
 		LinkedHashMap<?, ?> jsonMap = null;
 		
 		try {
@@ -85,7 +85,7 @@ public class PublishedVersionCache {
 			
 			initHashMaps((LinkedHashMap<?, List<LinkedHashMap<?, ?>>>) jsonMap.get("data"));
 
-		} catch (ParseException | IOException ex) {
+		} catch (ParseException ex) {
 			log.error(ex.getMessage());
 			throw new RuntimeException(ex);				
 		}

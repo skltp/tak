@@ -7,9 +7,6 @@
  */
 package se.skltp.tak.web.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +21,7 @@ import se.skltp.tak.web.dto.connection.ConnectionStatus;
 import se.skltp.tak.web.dto.connection.ConnectionStatusExport;
 import se.skltp.tak.web.mapper.connection.ConnectionStatusExportMapper;
 import se.skltp.tak.web.service.ConnectionsService;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.List;
 
@@ -34,7 +32,7 @@ public class ConnectionsController {
 
     private static final Logger log = LoggerFactory.getLogger(ConnectionsController.class);
     public static final String EXPORT_FILENAME = "anslutningar.json";
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper jsonMapper = new JsonMapper();
     private final ConnectionStatusExportMapper connectionStatusExportMapper;
 
     private final ConnectionsService connectionsService;
@@ -42,7 +40,6 @@ public class ConnectionsController {
     public ConnectionsController(ConnectionStatusExportMapper connectionStatusExportMapper, ConnectionsService connectionsService) {
         this.connectionStatusExportMapper = connectionStatusExportMapper;
         this.connectionsService = connectionsService;
-        objectMapper.registerModule(new Jdk8Module());
     }
 
     @GetMapping("/connections")
@@ -58,13 +55,13 @@ public class ConnectionsController {
     }
 
     @GetMapping("/connections/export")
-    public ResponseEntity<String> export(Model model) throws JsonProcessingException {
+    public ResponseEntity<String> export(Model model) {
         log.debug("GET /connections/export {}", model);
         checkAdministratorRole();
         PagedEntityList<ConnectionStatus> list = connectionsService.getActive(0, Integer.MAX_VALUE);
         log.debug("list {}", list);
         List<ConnectionStatusExport> exports = connectionStatusExportMapper.toExportDto(list.getContent());
-        String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(exports);
+        String json = jsonMapper.writerWithDefaultPrettyPrinter().writeValueAsString(exports);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, String.format("attachment; filename=\"%s\"", EXPORT_FILENAME))

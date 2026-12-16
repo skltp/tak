@@ -7,13 +7,12 @@
  */
 package se.skltp.tak.services;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
@@ -21,9 +20,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import se.skltp.tak.core.dao.PubVersionDao;
 import se.skltp.tak.core.facade.TakPublishVersion;
 import se.skltp.tak.core.memdb.PublishedVersionCache;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,6 +38,7 @@ import static org.mockito.Mockito.when;
                 "management.endpoints.web.exposure.include=health,info,prometheus",
                 "management.prometheus.metrics.export.enabled=true"
         })
+@AutoConfigureTestRestTemplate
 @ActiveProfiles("test")
 class ServiceEndpointContractTest {
 
@@ -50,7 +51,7 @@ class ServiceEndpointContractTest {
     private TestRestTemplate restTemplate;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private JsonMapper jsonMapper;
 
     @MockitoBean
     private PubVersionDao pubVersionDao;
@@ -81,21 +82,21 @@ class ServiceEndpointContractTest {
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getHeaders().getContentType()).hasToString("application/json");
 
-        JsonNode json = objectMapper.readTree(response.getBody());
+        JsonNode json = jsonMapper.readTree(response.getBody());
         assertThat(json.get("formatVersion").asLong()).isEqualTo(1);
-        String timestamp = json.get("tidpunkt").asText();
+        String timestamp = json.get("tidpunkt").asString();
         assertThat(timestamp).matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{4}");
         assertThat(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ").parse(timestamp))
                 .isEqualTo(cache.getTime());
-        assertThat(json.get("utforare").asText()).isEqualTo("baseline-user");
-        assertThat(json.get("kommentar").asText()).isEqualTo("baseline comment");
+        assertThat(json.get("utforare").asString()).isEqualTo("baseline-user");
+        assertThat(json.get("kommentar").asString()).isEqualTo("baseline comment");
         assertThat(json.get("version").asLong()).isEqualTo(42);
-        List<String> dataFields = new ArrayList<>();
-        json.get("data").fieldNames().forEachRemaining(dataFields::add);
-        assertThat(dataFields).containsExactlyInAnyOrder(
+
+        JsonNode data = json.get("data");
+        assertThat(data.propertyNames()).containsExactlyInAnyOrder(
                 "anropsadress", "rivtaprofil", "tjanstekontrakt", "logiskadress",
                 "tjanstekomponent", "vagval", "filter", "filtercategorization", "anropsbehorighet");
-        json.get("data").elements().forEachRemaining(items -> assertThat(items.isArray()).isTrue());
+        assertThat(data.values()).allMatch(JsonNode::isArray);
     }
 
     @Test
@@ -104,7 +105,7 @@ class ServiceEndpointContractTest {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).contains(System.lineSeparator());
-        assertThat(objectMapper.readTree(response.getBody()).get("version").asLong()).isEqualTo(42);
+        assertThat(jsonMapper.readTree(response.getBody()).get("version").asLong()).isEqualTo(42);
         verify(pubVersionDao).getPublishedVersionCacheOnId(42);
     }
 
@@ -114,21 +115,21 @@ class ServiceEndpointContractTest {
                 .thenThrow(new IllegalStateException("No published version with id: 404"));
 
         ResponseEntity<String> response = get("/export/pv?version=404");
-        JsonNode json = objectMapper.readTree(response.getBody());
+        JsonNode json = jsonMapper.readTree(response.getBody());
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(json.get("Status").asText()).isEqualTo("ERROR");
-        assertThat(json.get("message").asText()).contains("404");
+        assertThat(json.get("Status").asString()).isEqualTo("ERROR");
+        assertThat(json.get("message").asString()).contains("404");
     }
 
     @Test
     void resetReturnsJsonAndResetsRequestedVersion() throws Exception {
         ResponseEntity<String> response = get("/reset/pv?version=42");
-        JsonNode json = objectMapper.readTree(response.getBody());
+        JsonNode json = jsonMapper.readTree(response.getBody());
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(json.get("status").asText()).isEqualTo("OK");
-        assertThat(json.get("message").asText()).isEqualTo("Successfully updated server with new published version");
+        assertThat(json.get("status").asString()).isEqualTo("OK");
+        assertThat(json.get("message").asString()).isEqualTo("Successfully updated server with new published version");
         assertThat(json.get("currentVersion").asLong()).isEqualTo(42);
         assertThat(json.get("servicesList")).isNotNull();
         verify(takPublishVersion).resetPVCache(42);
@@ -140,11 +141,11 @@ class ServiceEndpointContractTest {
                 .when(takPublishVersion).resetPVCache(404);
 
         ResponseEntity<String> response = get("/reset/pv?version=404");
-        JsonNode json = objectMapper.readTree(response.getBody());
+        JsonNode json = jsonMapper.readTree(response.getBody());
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
-        assertThat(json.get("status").asText()).isEqualTo("ERROR");
-        assertThat(json.get("message").asText()).isEqualTo("Unknown version");
+        assertThat(json.get("status").asString()).isEqualTo("ERROR");
+        assertThat(json.get("message").asString()).isEqualTo("Unknown version");
     }
 
     @Test

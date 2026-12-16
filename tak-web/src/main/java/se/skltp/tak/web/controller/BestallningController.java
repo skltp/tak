@@ -7,7 +7,6 @@
  */
 package se.skltp.tak.web.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -239,7 +238,7 @@ public class BestallningController {
     }
 
     @PostMapping("/bestallning/save")
-    public String save(HttpServletRequest request, Model model, @RequestParam String bestallningHash) throws JsonProcessingException {
+    public String save(HttpServletRequest request, Model model, @RequestParam String bestallningHash) {
         boolean success = false;
         String report = "";
         BestallningsData data = getBestallningsDataFromSession(request, bestallningHash);
@@ -258,7 +257,7 @@ public class BestallningController {
         return "bestallning/save";
     }
 
-    private BestallningsData getBestallningsDataFromSession(HttpServletRequest request, String bestallningHash) throws JsonProcessingException {
+    private BestallningsData getBestallningsDataFromSession(HttpServletRequest request, String bestallningHash) {
         if (request == null || bestallningHash == null) return null;
         HttpSession session = request.getSession(false);
         if (session == null) return null;

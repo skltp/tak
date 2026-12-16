@@ -7,8 +7,7 @@
  */
 package se.skltp.tak.web.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -24,7 +23,7 @@ final class LargeOrderGenerator {
     private LargeOrderGenerator() {
     }
 
-    static String generate(int logiskaAdresser, int kontrakt, int konsumenter) throws JsonProcessingException {
+    static String generate(int logiskaAdresser, int kontrakt, int konsumenter) {
         String producer = "LOADTEST-PROD-001";
 
         List<Map<String, Object>> komponenter = new ArrayList<>();
@@ -78,7 +77,7 @@ final class LargeOrderGenerator {
         order.put("utforare", "Loadtest");
         order.put("genomforandeTidpunkt", "2026-11-10T10:16:04+0100");
         order.put("inkludera", inkludera);
-        return new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(order);
+        return new JsonMapper().writerWithDefaultPrettyPrinter().writeValueAsString(order);
     }
 
     private static String namnrymd(int c) {

@@ -8,7 +8,7 @@
 package se.skltp.tak.services;
 
 import jakarta.xml.ws.Endpoint;
-import com.fasterxml.jackson.jakarta.rs.json.JacksonJsonProvider;
+
 import org.apache.cxf.endpoint.Server;
 import org.apache.cxf.jaxrs.JAXRSServerFactoryBean;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +20,7 @@ import se.skltp.tak.core.dao.PubVersionDao;
 import se.skltp.tak.core.facade.TakPublishVersion;
 import se.skltp.tak.core.facade.TakSyncService;
 import se.skltp.tak.monitoring.PingForConfigurationServiceImpl;
+import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
 
 @Configuration
 public class WebServiceConfig {

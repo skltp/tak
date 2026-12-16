@@ -13,7 +13,6 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.dbunit.database.DatabaseConnection;
 import org.dbunit.database.IDatabaseConnection;
 import org.dbunit.dataset.IDataSet;
@@ -25,6 +24,7 @@ import org.springframework.test.context.transaction.BeforeTransaction;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration("classpath*:tak-core-EMBED.xml")
@@ -122,7 +122,7 @@ public abstract class AbstractCoreTest {
 	}
 	
 	 public boolean compareJson(String input1, String input2) {
-        ObjectMapper om = new ObjectMapper();
+		JsonMapper om = new JsonMapper();
         Map<String, Object> m1 = null;
         Map<String, Object> m2 = null;
         try {

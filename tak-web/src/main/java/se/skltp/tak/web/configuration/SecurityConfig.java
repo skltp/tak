@@ -32,7 +32,7 @@ import se.skltp.tak.web.util.Sha1PasswordEncoder;
 
 import java.time.Duration;
 
-import static org.springframework.boot.autoconfigure.security.servlet.PathRequest.toH2Console;
+import static org.springframework.boot.security.autoconfigure.web.servlet.PathRequest.toH2Console;
 
 @Configuration
 @EnableWebSecurity
