@@ -8,6 +8,7 @@
 package se.skltp.tak.services;
 
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 
 import org.apache.cxf.endpoint.Client;
@@ -58,7 +59,7 @@ public class TestConsumer {
 
     private URL createEndpointUrlFromWsdl(String adressOfWsdl) {
         try {
-            return new URL(adressOfWsdl);
+            return URI.create(adressOfWsdl).toURL();
         } catch (MalformedURLException e) {
             throw new RuntimeException(e);
         }

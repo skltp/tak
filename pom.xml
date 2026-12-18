@@ -5,7 +5,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.0.10</version> <!-- NOV 2026. -->
+    <version>4.2.0</version> <!-- NOV 2026. -->
     <relativePath/>
   </parent>
 
@@ -43,10 +43,11 @@
   </distributionManagement>
 
   <properties>
+    <argLine></argLine>
     <!-- TODO: REGULARLY CHECK UPDATES FOR DEPS -#- DEPENDENCIES CHECKED: SEP 2026. -->
 
     <!-- Main deps or props. -->
-    <java.version>17</java.version>
+    <java.version>25</java.version>
     <cxf.version>4.2.5</cxf.version> <!-- DEC 2026 - 4.2.x is aligned to Spring Boot 4/EE11. -->
     <dbunit.version>3.5.1</dbunit.version> <!-- AUG 2026. Latest as of SEP 2026. -->
 
@@ -54,8 +55,7 @@
     <!-- Keep in sync with okhttp3.version in io.kubernetes:client-java-parent -->
     <okhttp.version>5.4.0</okhttp.version>
 
-    <!-- latest 2025.1 patch, built for Spring 4+. -->
-    <spring-cloud-dependencies-bom.version>2025.1.5</spring-cloud-dependencies-bom.version>
+    <commons-text.version>1.15.0</commons-text.version> <!-- Used by tak-web AlerterService (StringSubstitutor). -->
 
     <!-- Devops- and Deployment-supporting deps. -->
     <jacoco.plugin.version>0.8.15</jacoco.plugin.version> <!-- JUN 2026. Latest as of SEP 2026. -->
@@ -90,7 +90,13 @@
         <version>${poi.version}</version>
       </dependency>
 
-      <!-- Must come before spring-cloud-dependencies, which manages okhttp 4.x -->
+      <dependency>
+        <groupId>org.apache.commons</groupId>
+        <artifactId>commons-text</artifactId>
+        <version>${commons-text.version}</version>
+      </dependency>
+
+      <!-- Aligns okhttp with io.kubernetes:client-java. -->
       <dependency>
         <groupId>com.squareup.okhttp3</groupId>
         <artifactId>okhttp-bom</artifactId>
@@ -103,16 +109,6 @@
         <artifactId>client-java</artifactId>
         <version>${kubernetes-client-java.version}</version>
       </dependency>
-
-      <!-- Manages OpenFeign and Commons. -->
-      <dependency>
-        <groupId>org.springframework.cloud</groupId>
-        <artifactId>spring-cloud-dependencies</artifactId>
-        <version>${spring-cloud-dependencies-bom.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-
     </dependencies>
   </dependencyManagement>
 
@@ -212,6 +208,20 @@
       <plugin>
         <artifactId>maven-dependency-plugin</artifactId>
         <version>3.11.0</version> <!-- MAY 2026. Latest as of SEP 2026 -->
+        <executions>
+          <execution>
+            <goals>
+              <goal>properties</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- Load Mockito as an agent instead of letting it attach itself at runtime (blocked in future JDKs). -->
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+        </configuration>
       </plugin>
     </plugins>
   </build>

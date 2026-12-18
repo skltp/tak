@@ -10,13 +10,14 @@ package se.skltp.tak.services;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.resttestclient.TestRestTemplate;
-import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import se.skltp.tak.core.dao.PubVersionDao;
 import se.skltp.tak.core.facade.TakPublishVersion;
 import se.skltp.tak.core.memdb.PublishedVersionCache;
@@ -38,7 +39,7 @@ import static org.mockito.Mockito.when;
                 "management.endpoints.web.exposure.include=health,info,prometheus",
                 "management.prometheus.metrics.export.enabled=true"
         })
-@AutoConfigureTestRestTemplate
+@AutoConfigureRestTestClient
 @ActiveProfiles("test")
 class ServiceEndpointContractTest {
 
@@ -48,7 +49,7 @@ class ServiceEndpointContractTest {
     private int port;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private RestTestClient restTestClient;
 
     @Autowired
     private JsonMapper jsonMapper;
@@ -180,10 +181,17 @@ class ServiceEndpointContractTest {
     }
 
     private ResponseEntity<String> get(String path) {
-        return restTemplate.getForEntity("http://localhost:" + port + BASE_PATH + path, String.class);
+        return getApplicationPath(BASE_PATH + path);
     }
 
     private ResponseEntity<String> getApplicationPath(String path) {
-        return restTemplate.getForEntity("http://localhost:" + port + path, String.class);
+        EntityExchangeResult<String> result = restTestClient.get()
+                .uri(path)
+                .exchange()
+                .expectBody(String.class)
+                .returnResult();
+        return ResponseEntity.status(result.getStatus())
+                .headers(result.getResponseHeaders())
+                .body(result.getResponseBody());
     }
 }
