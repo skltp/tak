@@ -43,6 +43,7 @@
   </distributionManagement>
 
   <properties>
+    <argLine></argLine>
     <!-- TODO: REGULARLY CHECK UPDATES FOR DEPS -#- DEPENDENCIES CHECKED: SEP 2026. -->
 
     <!-- Main deps or props. -->
@@ -207,6 +208,20 @@
       <plugin>
         <artifactId>maven-dependency-plugin</artifactId>
         <version>3.11.0</version> <!-- MAY 2026. Latest as of SEP 2026 -->
+        <executions>
+          <execution>
+            <goals>
+              <goal>properties</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- Load Mockito as an agent instead of letting it attach itself at runtime (blocked in future JDKs). -->
+          <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+        </configuration>
       </plugin>
     </plugins>
   </build>

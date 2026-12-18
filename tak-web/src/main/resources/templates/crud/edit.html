@@ -22,7 +22,7 @@
         <div th:insert="~{fragments/crud::errors-list}" />
         <input type="hidden" th:field="*{id}"/>
         <input type="hidden" th:field="*{version}"/>
-        <fieldset th:replace="__${entityKey}__/_form :: entityForm"></fieldset>
+        <fieldset th:replace="~{__${entityKey}__/_form :: entityForm}"></fieldset>
         </fieldset>
         <div class="buttons">
             <input type="submit" class="save" value="Uppdatera"/>

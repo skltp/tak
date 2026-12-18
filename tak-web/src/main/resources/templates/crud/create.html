@@ -21,7 +21,7 @@
 
         <div th:insert="~{fragments/crud::errors-list}" />
 
-        <fieldset th:replace="__${entityKey}__/_form :: entityForm"></fieldset>
+        <fieldset th:replace="~{__${entityKey}__/_form :: entityForm}"></fieldset>
         <div class="buttons">
             <input type="submit" name="create" class="save" value="Skapa"/>
         </div>
