@@ -7,7 +7,9 @@
  */
 package se.skltp.tak.web.configuration;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Configuration;
@@ -20,8 +22,16 @@ import se.skltp.tak.web.client.AaaClient;
 @Conditional(AaaEnabledCondition.class)
 public class AaaClientConfig {
     @Bean
-    AaaClient aaaClient(RestClient.Builder builder, @Value("${aaa.url}") String aaaUrl) {
-        RestClient restClient = builder.baseUrl(aaaUrl).build();
+    AaaClient aaaClient(RestClient.Builder builder, AaaConfig aaaConfig,
+                        ObjectProvider<ClientHttpRequestFactoryBuilder<?>> requestFactoryBuilder,
+                        ObjectProvider<HttpClientSettings> httpClientSettings) {
+        // Start from the application-wide HTTP client settings and only override the AAA timeouts.
+        HttpClientSettings settings = httpClientSettings.getIfAvailable(HttpClientSettings::defaults)
+                .withTimeouts(aaaConfig.getConnectTimeout(), aaaConfig.getReadTimeout());
+        RestClient restClient = builder
+                .baseUrl(aaaConfig.getUrl())
+                .requestFactory(requestFactoryBuilder.getIfAvailable(ClientHttpRequestFactoryBuilder::detect).build(settings))
+                .build();
         return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClient))
                 .build().createClient(AaaClient.class);
     }

@@ -27,7 +27,7 @@ TAK (Tjänsteadresseringskatalogen) is a service addressing catalog and part of 
 - `tak-monitor` polls the database for new `PubVersion` entries and sends cache-reset requests to configured services.
 - In Kubernetes, `tak-monitor` can use the Kubernetes API (`io.kubernetes:client-java`) to discover pods by label (`usePodLookup=true`) and call them directly.
 - Outside Kubernetes, configure static reset URLs using `tak.monitor.reset.nodes[].url`.
-- The AAA integration in `tak-web` is optional and is enabled by setting `aaa.url` to a valid HTTPS URL.
+- The AAA integration in `tak-web` is optional and is enabled by setting `aaa.url` to a valid HTTPS URL. Client timeouts are set with `aaa.connect-timeout` (default `5s`) and `aaa.read-timeout` (default `30s`).
 - JDBC-backed web sessions are enabled when `spring.session.store-type=jdbc`.
 
 ## Build & Run

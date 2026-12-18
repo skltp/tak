@@ -9,6 +9,9 @@ package se.skltp.tak.web.configuration;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import java.time.Duration;
+import org.hibernate.validator.constraints.time.DurationMin;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.validation.annotation.Validated;
@@ -40,6 +43,22 @@ public class AaaConfig {
     @Max(value = 100, message = "aaa.maxConcurrentRequests must be at most 100")
     private int maxConcurrentRequests = 20;
 
+    /**
+     * Maximum time to wait for a connection to AAA to be established. AAA normally runs close to
+     * tak-web (e.g. in the same Kubernetes namespace), so this can be short.
+     */
+    @NotNull(message = "aaa.connectTimeout must be set")
+    @DurationMin(millis = 1, message = "aaa.connectTimeout must be positive")
+    private Duration connectTimeout = Duration.ofSeconds(5);
+
+    /**
+     * Maximum time to wait for an AAA analyze response. Analysis probes the remote endpoint
+     * (reachability, certificates, route) and can take a while, so this allows some leeway.
+     */
+    @NotNull(message = "aaa.readTimeout must be set")
+    @DurationMin(millis = 1, message = "aaa.readTimeout must be positive")
+    private Duration readTimeout = Duration.ofSeconds(30);
+
     public String getUrl() {
         return url;
     }
@@ -51,7 +70,7 @@ public class AaaConfig {
     /**
      * Normalizes a configured URL: {@code null} and blank (whitespace only) values become an empty
      * string, i.e. the integration is disabled. Any other value is kept as is, so that it is
-     * validated and resolved by Feign exactly as configured.
+     * validated and used as the client base URL exactly as configured.
      */
     static String normalizeUrl(String url) {
         return url == null || url.isBlank() ? "" : url;
@@ -63,6 +82,22 @@ public class AaaConfig {
 
     public void setMaxConcurrentRequests(int maxConcurrentRequests) {
         this.maxConcurrentRequests = maxConcurrentRequests;
+    }
+
+    public Duration getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    public void setConnectTimeout(Duration connectTimeout) {
+        this.connectTimeout = connectTimeout;
+    }
+
+    public Duration getReadTimeout() {
+        return readTimeout;
+    }
+
+    public void setReadTimeout(Duration readTimeout) {
+        this.readTimeout = readTimeout;
     }
 }
 
