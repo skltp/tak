@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.zip.GZIPInputStream;
 
-import  com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +33,7 @@ import se.skltp.tak.core.entity.Tjanstekomponent;
 import se.skltp.tak.core.entity.Tjanstekontrakt;
 import se.skltp.tak.core.entity.Vagval;
 import se.skltp.tak.core.memdb.PublishedVersionCache;
+import tools.jackson.databind.json.JsonMapper;
 
 public class Util {
 
@@ -194,7 +194,7 @@ public class Util {
 			relationship.put("filter", entry.getValue().getFilter().getId());
 		}
 
-		ObjectMapper mapper = new ObjectMapper();
+		JsonMapper mapper = new JsonMapper();
 		mapper.writerWithDefaultPrettyPrinter().writeValue(out, pubversion);
 	}
 

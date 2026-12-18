@@ -7,11 +7,13 @@
  */
 package se.skltp.tak.web.dto.bestallning;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
 
-import java.io.IOException;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.exc.InvalidFormatException;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -20,12 +22,12 @@ import java.time.format.DateTimeParseException;
  *  - "yyyy-MM-dd" (date only)
  *  - "yyyy-MM-dd'T'HH:mm:ssZ" (full timestamp, time portion ignored)
  */
-public class LenientLocalDateDeserializer extends JsonDeserializer<LocalDate> {
+public class LenientLocalDateDeserializer extends ValueDeserializer<LocalDate> {
 
     private static final DateTimeFormatter DATE_ONLY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     @Override
-    public LocalDate deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+    public LocalDate deserialize(JsonParser p, DeserializationContext ctx) {
         String value = p.getValueAsString();
         if (value == null || value.isEmpty()) {
             return null;
@@ -37,7 +39,9 @@ public class LenientLocalDateDeserializer extends JsonDeserializer<LocalDate> {
         try {
             return LocalDate.parse(datePart, DATE_ONLY);
         } catch (DateTimeParseException e) {
-            throw new IOException("Cannot parse date: '" + value + "'. Expected format: yyyy-MM-dd (e.g., 2026-07-31)", e);
+            throw InvalidFormatException.from(p,
+                    "Cannot parse date: '" + value + "'. Expected format: yyyy-MM-dd (e.g., 2026-07-31)",
+                    value, LocalDate.class);
         }
     }
 }

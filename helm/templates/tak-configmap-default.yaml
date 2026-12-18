@@ -12,7 +12,7 @@ data:
 
   MANAGEMENT_SERVER_PORT: "{{ .Values.management.serverPort }}"
   MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: '{{ .Values.management.endpointsWebExposureInclude | join "," }}'
-  MANAGEMENT_ENDPOINT_PROMETHEUS_ENABLED: "{{ .Values.management.endpointPrometheusEnabled }}"
+  MANAGEMENT_ENDPOINT_PROMETHEUS_ACCESS: "read-only"
 
   SERVER_TOMCAT_ACCESSLOG_BUFFERED: "{{ .Values.server.tomcat.accesslog.buffered }}"
   SERVER_TOMCAT_ACCESSLOG_DIRECTORY: "{{ .Values.server.tomcat.accesslog.directory }}"

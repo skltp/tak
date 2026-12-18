@@ -9,8 +9,8 @@ package se.skltp.tak.web.dto.bestallning;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import se.skltp.tak.web.util.JsonUtils;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 import java.sql.Date;
 import java.time.LocalDate;

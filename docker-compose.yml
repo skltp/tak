@@ -70,6 +70,4 @@ services:
     ports:
       - 8081:80
     environment:
-      PMA_HOST: ind-dtjp-rh8-mysql.ind1.sth.basefarm.net
-      PMA_USER: tpadminuser
-      PMA_PASSWORD: fpWf@VrgmoFnm2ajn&kC
+      PMA_HOST: tak-mysql

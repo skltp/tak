@@ -7,7 +7,7 @@
  */
 package se.skltp.tak.web.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.hamcrest.collection.IsEmptyCollection;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -20,6 +20,7 @@ import se.skltp.tak.core.entity.*;
 import se.skltp.tak.web.dto.bestallning.BestallningsData;
 import se.skltp.tak.web.dto.bestallning.BestallningsRapport;
 import se.skltp.tak.web.repository.*;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -61,7 +62,7 @@ class BestallningServiceTests {
 
         String formatted = service.parseAndFormatJson(input);
 
-        ObjectMapper mapper = new ObjectMapper();
+        JsonMapper mapper = new JsonMapper();
         Map<String, Object> map = mapper.readValue(formatted, Map.class);
         assertEquals("SKLTP-TEST", map.get("plattform"));
         assertEquals(1.0, map.get("formatVersion"));

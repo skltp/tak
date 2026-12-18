@@ -7,8 +7,7 @@
  */
 package se.skltp.tak.web.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -43,12 +42,13 @@ import se.skltp.tak.web.dto.bestallning.TjanstekontraktBestallning;
 import se.skltp.tak.web.dto.bestallning.VagvalBestallning;
 import se.skltp.tak.web.util.BatchLookupUtil;
 import se.skltp.tak.web.validator.BestallningsDataValidator;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @Transactional
 public class BestallningService {
     private static final Logger log = LoggerFactory.getLogger(BestallningService.class);
-    private final ObjectMapper mapper;
+    private final JsonMapper mapper;
 
     AnropsAdressService anropsAdressService;
     AnropsBehorighetService anropsBehorighetService;
@@ -66,7 +66,7 @@ public class BestallningService {
 
     @Autowired
     public BestallningService(
-            ObjectMapper mapper,
+            JsonMapper mapper,
             AnropsAdressService anropsAdressService,
             AnropsBehorighetService anropsBehorighetService,
             LogiskAdressService logiskAdressService,
@@ -91,7 +91,7 @@ public class BestallningService {
         this.bestallningsDataValidator = bestallningsDataValidator;
     }
 
-    public String parseAndFormatJson(String jsonInput) throws JsonProcessingException {
+    public String parseAndFormatJson(String jsonInput) {
         JsonBestallning bestallning = buildJsonBestallning(jsonInput);
         String formattedBestallning = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(bestallning);
         log.info("JsonBestallning: \n {} ", formattedBestallning);
@@ -99,8 +99,7 @@ public class BestallningService {
         return formattedBestallning;
     }
 
-    public BestallningsData buildBestallningsData(String jsonInput, String userName)
-        throws JsonProcessingException {
+    public BestallningsData buildBestallningsData(String jsonInput, String userName) {
         JsonBestallning jsonBestallning = buildJsonBestallning(jsonInput);
         BestallningsData data = new BestallningsData(jsonBestallning);
         if (!data.hasErrors()) checkOrderPlatform(data);
@@ -113,7 +112,7 @@ public class BestallningService {
     }
 
     private JsonBestallning buildJsonBestallning(String jsonInput)
-        throws IllegalArgumentException, JsonProcessingException {
+        throws IllegalArgumentException {
         if (jsonInput == null || !jsonInput.contains("{") || !jsonInput.contains("}")) {
             throw new IllegalArgumentException("Beställning does not contain JSON object");
         }

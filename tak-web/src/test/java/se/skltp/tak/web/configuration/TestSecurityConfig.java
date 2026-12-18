@@ -16,6 +16,8 @@ import org.springframework.security.config.annotation.web.configurers.LogoutConf
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -51,16 +53,19 @@ public class TestSecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService() {
+
+        PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+        final String TEST_PASSWORD_ENCODED = encoder.encode(TEST_PASSWORD);
+        final String ADMIN_PASSWORD_ENCODED = encoder.encode(ADMIN_PASSWORD);
+
         UserDetails normalUser =
-                User.withDefaultPasswordEncoder()
-                        .username(TEST_USER)
-                        .password(TEST_PASSWORD)
+                User.withUsername(TEST_USER)
+                        .password(TEST_PASSWORD_ENCODED)
                         .roles("USER")
                         .build();
         UserDetails adminUser =
-                User.withDefaultPasswordEncoder()
-                        .username(ADMIN_USER)
-                        .password(ADMIN_PASSWORD)
+                User.withUsername(ADMIN_USER)
+                        .password(ADMIN_PASSWORD_ENCODED)
                         .roles("ADMIN")
                         .build();
 

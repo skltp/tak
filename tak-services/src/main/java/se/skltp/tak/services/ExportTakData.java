@@ -7,12 +7,6 @@
  */
 package se.skltp.tak.services;
 
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -21,15 +15,16 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import se.skltp.tak.core.dao.PubVersionDao;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import se.skltp.tak.core.entity.*;
 import se.skltp.tak.core.memdb.PublishedVersionCache;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ser.std.StdSerializer;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.function.Function;
-
 
 @Path("/")
 public class ExportTakData {
@@ -70,10 +65,10 @@ public class ExportTakData {
 		this.pubVersionDao = pubVersionDao;
 	}
 
-	private StdSerializer<Date> createDateSerializer() {
+	private static StdSerializer<Date> createDateSerializer() {
 		return new StdSerializer<Date>(Date.class) {
 			@Override
-			public void serialize(Date value, JsonGenerator gen, SerializerProvider provider) throws IOException {
+			public void serialize(Date value, JsonGenerator gen, SerializationContext ctx) {
 				String formattedDate = PublishedVersionCache.df.format(value);
 				gen.writeString(formattedDate);
 			}
@@ -83,7 +78,7 @@ public class ExportTakData {
 	@GET
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response export(@QueryParam("version") Integer version,
-						   @QueryParam("pretty") boolean prettyPrint) throws JsonProcessingException {
+						   @QueryParam("pretty") boolean prettyPrint) {
 
 		PublishedVersionCache cachePv;
 		if (version == null) {
@@ -102,13 +97,15 @@ public class ExportTakData {
 		return mapToResponse(createResponse(cachePv), prettyPrint);
 	}
 
-	private Response mapToResponse(Map<String , Object> respMap, boolean pretty) throws JsonProcessingException {
-		ObjectMapper mapper = new ObjectMapper();
-		mapper.registerModule(new SimpleModule().addSerializer(Date.class, createDateSerializer()));
-		if (pretty) {
-			mapper.enable(SerializationFeature.INDENT_OUTPUT);
-		}
-		return Response.ok(mapper.writeValueAsString(respMap)).build();
+	private static final JsonMapper MAPPER = JsonMapper.builder()
+			.addModule(new SimpleModule().addSerializer(Date.class, createDateSerializer()))
+			.build();
+
+	private Response mapToResponse(Map<String, Object> respMap, boolean pretty) {
+		String json = pretty
+				? MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(respMap)
+				: MAPPER.writeValueAsString(respMap);
+		return Response.ok(json).build();
 	}
 
 	private HashMap<String, Object> createResponse(PublishedVersionCache cachePv) {

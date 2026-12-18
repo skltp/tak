@@ -1,22 +1,25 @@
-============================================================
-README.txt
-============================================================
-Scripts to export TAK-data as file and upload the file to an SFTP-server where it can be
-consumed by other parties, for example the TAK-API.
+TAK data export
+===============
 
-Ref:
-https://inera.atlassian.net/wiki/spaces/SKLTP/pages/3187838626/SKLTP+TAK+-+Export+av+takdata
+These scripts export TAK data to a file and upload it to an SFTP server.
 
+Kubernetes deployment
+---------------------
+The reference Helm chart can run the export as an optional CronJob. Set
+exportCronJob.schedule to enable it and configure the required database and SFTP
+environment variables. The CronJob expects a Kubernetes Secret named
+cooperation-keys, mounted at /home/groovy/.ssh; set TAK_EXPORT_SFTP_KEYFILE to the
+key's path in that directory. See ../../doc/helm_values.md for chart settings.
 
-Install and configure
-------------------------------
-1. Put these scripts in the same directory on the server where they should run:
-	tak-export-env-setup.sh
-	tak-export.sh
-	TakExport.groovy
+Standalone scheduling
+---------------------
+The scripts can also be run by an environment-managed scheduler where the Groovy
+runtime, required environment variables, and SFTP key are configured. The following
+files are involved:
 
-2. Configure environment variables in:
-	tak-export-env-setup.sh
+    tak-export-env-setup.sh
+    tak-export.sh
+    TakExport.groovy
 
-3. Schedule script to be run by cron (at 01.00 every night):
-	tak-export.sh
+Configure the required TAK_EXPORT_* variables in the execution environment before
+scheduling tak-export.sh. Do not put credentials or private keys in source control.
