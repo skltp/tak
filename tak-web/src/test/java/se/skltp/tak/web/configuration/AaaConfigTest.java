@@ -164,7 +164,7 @@ class AaaConfigTest {
             // User info must not be part of a service base URL
             "https://user:password@aaa.example.com",
             "https://user@aaa.example.com/aaa",
-            // Query/fragment would break the URL Feign builds from the base URL
+            // Query/fragment would break the URL the HTTP interface client builds from the base URL
             "https://aaa.example.com?x=1",
             "https://aaa.example.com:8443/aaa?x=1",
             "https://aaa.example.com#top",

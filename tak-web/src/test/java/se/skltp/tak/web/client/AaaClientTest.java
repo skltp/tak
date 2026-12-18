@@ -11,10 +11,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.restclient.autoconfigure.RestClientAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
-import org.springframework.cloud.openfeign.EnableFeignClients;
-import org.springframework.cloud.openfeign.FeignAutoConfiguration;
-import org.springframework.context.annotation.Configuration;
+import se.skltp.tak.web.configuration.AaaClientConfig;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,8 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AaaClientTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(FeignAutoConfiguration.class))
-            .withUserConfiguration(TestFeignConfiguration.class);
+            .withConfiguration(AutoConfigurations.of(RestClientAutoConfiguration.class))
+            .withUserConfiguration(AaaClientConfig.class);
 
     @Test
     void testClientNotCreatedWhenUrlPropertyIsMissing() {
@@ -54,11 +53,6 @@ class AaaClientTest {
                     assertThat(context).hasNotFailed();
                     assertThat(context).hasSingleBean(AaaClient.class);
                 });
-    }
-
-    @Configuration(proxyBeanMethods = false)
-    @EnableFeignClients(basePackageClasses = AaaClient.class)
-    static class TestFeignConfiguration {
     }
 }
 
