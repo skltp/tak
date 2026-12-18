@@ -182,7 +182,7 @@
                             <invokerPackage>se.skltp.tak.web.aaa.client.invoker</invokerPackage>
                             <output>${project.build.directory}/generated-sources/openapi</output>
 
-                            <!-- Java 17-relaterad konfiguration -->
+                            <!-- Java-relaterad konfiguration -->
                             <configOptions>
                                 <java8>true</java8>
                                 <dateLibrary>java8</dateLibrary>
@@ -194,7 +194,7 @@
                             </configOptions>
 
                             <additionalProperties>
-                                <targetJavaVersion>17</targetJavaVersion>
+                                <targetJavaVersion>25</targetJavaVersion>
                             </additionalProperties>
                         </configuration>
 

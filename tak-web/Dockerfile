@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 ENV APP_NAME=tak-web \
     TAK_HOME=/etc/tak \

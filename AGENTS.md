@@ -6,7 +6,7 @@ TAK (Tjänsteadresseringskatalogen) is a service addressing catalog and part of 
 
 ## Architecture
 
-**Multi-module Maven project** (Java 17, Spring Boot 3.5):
+**Multi-module Maven project** (Java 25, Spring Boot 4.2):
 
 | Module            | Role                                                              | Parent POM               |
 |-------------------|-------------------------------------------------------------------|--------------------------|
@@ -57,7 +57,7 @@ Spring profile `dev` is active by default when running via `spring-boot-maven-pl
 - `helm/` contains the reference Kubernetes chart for `tak-web`, `tak-services`, and `tak-monitor`, with an optional export CronJob. It uses Traefik IngressRoute resources.
 - The chart can be deployed directly or with an external environment-configuration layer. Keep environment-specific values and credentials outside the reference defaults.
 
-Application containers run Java 17 and listen on port `8080` by default. The Helm chart configures Actuator on port `8089` and enables Prometheus metrics at `/actuator/prometheus`.
+Application containers run Java 25 and listen on port `8080` by default. The Helm chart configures Actuator on port `8089` and enables Prometheus metrics at `/actuator/prometheus`.
 
 ## Conventions
 

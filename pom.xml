@@ -46,7 +46,7 @@
     <!-- TODO: REGULARLY CHECK UPDATES FOR DEPS -#- DEPENDENCIES CHECKED: SEP 2026. -->
 
     <!-- Main deps or props. -->
-    <java.version>17</java.version>
+    <java.version>25</java.version>
     <cxf.version>4.2.5</cxf.version> <!-- DEC 2026 - 4.2.x is aligned to Spring Boot 4/EE11. -->
     <dbunit.version>3.5.1</dbunit.version> <!-- AUG 2026. Latest as of SEP 2026. -->
 

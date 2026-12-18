@@ -19,7 +19,7 @@ Se [referensen för Helm-värden](doc/helm_values.md) och [konfigurationsguiden 
 
 ## Bygg och lokal utveckling
 
-Förutsättningar: Java 17 eller senare och Maven 3.8 eller senare. MySQL 8 eller senare krävs för körning mot MySQL. Utvecklingsprofilerna för web och monitor använder en H2-databas i minnet.
+Förutsättningar: Java 25 eller senare och Maven 3.8 eller senare. MySQL 8 eller senare krävs för körning mot MySQL. Utvecklingsprofilerna för web och monitor använder en H2-databas i minnet.
 
 Bygg Maven-projektet från repots rot:
 
