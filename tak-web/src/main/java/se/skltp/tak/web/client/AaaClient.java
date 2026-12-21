@@ -13,8 +13,9 @@ import org.springframework.web.service.annotation.HttpExchange;
 import se.skltp.tak.web.aaa.client.model.AnalysisResultV1;
 
 /**
- * Feign client for the AAA service. The bean is only created when {@code aaa.url} is set to a
- * non-blank value; a missing or empty/blank value disables the AAA integration.
+ * HTTP interface client ({@code @HttpExchange}, backed by {@code RestClient}) for the AAA service.
+ * The bean is created by {@code AaaClientConfig} only when {@code aaa.url} is set to a non-blank
+ * value; a missing or empty/blank value disables the AAA integration.
  * <p>
  * One URL is analysed per request (GET), so that a failing analysis only affects that single
  * connection instead of an entire batch.
