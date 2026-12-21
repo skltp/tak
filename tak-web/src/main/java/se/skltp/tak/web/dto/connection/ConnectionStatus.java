@@ -7,7 +7,7 @@
  */
 package se.skltp.tak.web.dto.connection;
 
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 import se.skltp.tak.web.aaa.client.model.AnalysisResultV1;
 import se.skltp.tak.web.client.AaaClient;
 

@@ -19,6 +19,9 @@ import javax.net.ssl.*;
 import java.io.*;
 import java.net.ConnectException;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
@@ -89,7 +92,7 @@ public class BestallningsStodetConnectionService {
     public String getBestallningByUrl(long bestallningsNummer, String url) throws Exception {
         log.info("Hämtar beställning nummer {} från URL {}", bestallningsNummer, url);
 
-        URL tempUrl = new URL(url);
+        URL tempUrl = toUrl(url);
 
         if (tempUrl.getHost() == null || tempUrl.getHost().isEmpty()) {
             throw new IllegalArgumentException("Invalid URL: Missing or empty host in " + url);
@@ -98,8 +101,8 @@ public class BestallningsStodetConnectionService {
         if (tempUrl.getPath() == null) {
             throw new IllegalArgumentException("Invalid URL: Path is null for " + url);
         }
-        URL fullUrl = new URL(url + bestallningsNummer);
 
+        URL fullUrl = toUrl(url + bestallningsNummer);
         HttpURLConnection con;
 
         try {
@@ -135,6 +138,24 @@ public class BestallningsStodetConnectionService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * Parses a URL without the deprecated {@code new URL(String)}, keeping its error contract:
+     * a missing scheme gives {@link MalformedURLException}, and a syntactically invalid URL
+     * gives {@link IllegalArgumentException} like the host and path checks above.
+     */
+    private static URL toUrl(String url) throws MalformedURLException {
+        URI uri;
+        try {
+            uri = new URI(url);
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException("Invalid URL: " + url, e);
+        }
+        if (!uri.isAbsolute()) {
+            throw new MalformedURLException("no protocol: " + url);
+        }
+        return uri.toURL();
     }
 
     private SSLContext prepareSSLContext() throws Exception {

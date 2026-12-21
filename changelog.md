@@ -5,7 +5,7 @@ Alla större ändringar dokumenteras här. Formatet följer *Keep a Changelog* m
 ## [Unreleased]
 ### Changed
 - **Anslutningar (AAA)** – varje anslutning analyseras nu med ett eget `GET /api/v1/aaa/analyze`-anrop
-  i stället för ett batchanrop (`POST`).
+  i stället för ett batch-anrop (`POST`).
 
 ### Fixed
 - **Anslutningar (AAA)** – en felaktig URL (eller ett kommunikationsfel) fällde tidigare hela

@@ -6,7 +6,7 @@ TAK (Tjänsteadresseringskatalogen) is a service addressing catalog and part of 
 
 ## Architecture
 
-**Multi-module Maven project** (Java 17, Spring Boot 3.5):
+**Multi-module Maven project** (Java 25, Spring Boot 4.2):
 
 | Module            | Role                                                              | Parent POM               |
 |-------------------|-------------------------------------------------------------------|--------------------------|
@@ -27,7 +27,7 @@ TAK (Tjänsteadresseringskatalogen) is a service addressing catalog and part of 
 - `tak-monitor` polls the database for new `PubVersion` entries and sends cache-reset requests to configured services.
 - In Kubernetes, `tak-monitor` can use the Kubernetes API (`io.kubernetes:client-java`) to discover pods by label (`usePodLookup=true`) and call them directly.
 - Outside Kubernetes, configure static reset URLs using `tak.monitor.reset.nodes[].url`.
-- The AAA integration in `tak-web` is optional and is enabled by setting `aaa.url` to a valid HTTPS URL.
+- The AAA integration in `tak-web` is optional and is enabled by setting `aaa.url` to a valid HTTPS URL. Client timeouts are set with `aaa.connect-timeout` (default `5s`) and `aaa.read-timeout` (default `30s`).
 - JDBC-backed web sessions are enabled when `spring.session.store-type=jdbc`.
 
 ## Build & Run
@@ -57,7 +57,7 @@ Spring profile `dev` is active by default when running via `spring-boot-maven-pl
 - `helm/` contains the reference Kubernetes chart for `tak-web`, `tak-services`, and `tak-monitor`, with an optional export CronJob. It uses Traefik IngressRoute resources.
 - The chart can be deployed directly or with an external environment-configuration layer. Keep environment-specific values and credentials outside the reference defaults.
 
-Application containers run Java 17 and listen on port `8080` by default. The Helm chart configures Actuator on port `8089` and enables Prometheus metrics at `/actuator/prometheus`.
+Application containers run Java 25 and listen on port `8080` by default. The Helm chart configures Actuator on port `8089` and enables Prometheus metrics at `/actuator/prometheus`.
 
 ## Conventions
 
@@ -66,7 +66,7 @@ Application containers run Java 17 and listen on port `8080` by default. The Hel
 - **Logging**: Log4j2 with ECS JSON layout (`co.elastic.logging:log4j2-ecs-layout`). Never use `System.out`.
 - **Tests**: JUnit 5 + Mockito. H2 in-memory DB used in `tak-core` tests. DBUnit for fixture data.
 - **Helm configuration**: `_default_config_maps` provide chart defaults; add environment-specific `config_maps` and `secrets` through the deployment configuration.
-- **tak-web code generation**: OpenAPI Generator produces AAA API interfaces and models from `tak-web/src/main/resources/aaa-spec.yaml`; the Feign client is implemented in the application. MapStruct handles entity↔DTO mapping.
+- **tak-web code generation**: OpenAPI Generator produces AAA API interfaces and models from `tak-web/src/main/resources/aaa-spec.yaml`; the client is a Spring HTTP interface (`@HttpExchange`) backed by `RestClient`, wired in `AaaClientConfig`. MapStruct handles entity↔DTO mapping.
 - **Security**: `tak-web` uses Spring Security with forward-auth support and JDBC-backed sessions (`spring-session-jdbc`). Profile `forwardauth` activates header-based authentication; profile `setSecureSessions` enforces secure session cookies.
 - **Configuration properties**: Make deployment-specific values (platform names, executors, hosts, feature toggles) configurable properties, preferably bound with `@ConfigurationProperties` and settable through environment variables. Provide neutral, safe defaults (new features off by default) and validate required values at startup. Use Spring profiles for behaviour, not for named environments.
 

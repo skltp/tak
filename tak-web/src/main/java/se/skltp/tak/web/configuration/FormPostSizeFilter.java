@@ -74,7 +74,7 @@ public class FormPostSizeFilter extends OncePerRequestFilter {
         if (CONFIRM_PATH.equals(request.getServletPath())) {
             response.sendRedirect(request.getContextPath() + "/bestallning?" + TOO_LARGE_PARAM + "=" + size);
         } else {
-            response.setStatus(HttpStatus.PAYLOAD_TOO_LARGE.value());
+            response.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
             response.setContentType(MediaType.TEXT_PLAIN_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             response.getWriter().write("JsonBestallning ERROR::: " + tooLargeMessage(size, maxFormPostSize));

@@ -17,7 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Duration;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,7 +46,34 @@ class AaaConfigTest {
 
         assertEquals(20, properties.getMaxConcurrentRequests(), "Default number of parallel AAA requests");
         assertEquals("", properties.getUrl(), "URL defaults to empty, meaning the integration is disabled");
+        assertEquals(Duration.ofSeconds(5), properties.getConnectTimeout(), "Default AAA connect timeout");
+        assertEquals(Duration.ofSeconds(30), properties.getReadTimeout(), "Default AAA read timeout");
         assertTrue(validator.validate(properties).isEmpty(), "Defaults must be valid");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"PT0S", "-PT1S"})
+    void testNonPositiveTimeoutsAreRejected(String invalidTimeout) {
+        AaaConfig properties = new AaaConfig();
+        properties.setConnectTimeout(Duration.parse(invalidTimeout));
+        properties.setReadTimeout(Duration.parse(invalidTimeout));
+
+        Set<String> messages = validator.validate(properties).stream()
+                .map(ConstraintViolation::getMessage).collect(Collectors.toSet());
+
+        assertEquals(Set.of("aaa.connectTimeout must be positive", "aaa.readTimeout must be positive"), messages);
+    }
+
+    @Test
+    void testMissingTimeoutsAreRejected() {
+        AaaConfig properties = new AaaConfig();
+        properties.setConnectTimeout(null);
+        properties.setReadTimeout(null);
+
+        Set<String> messages = validator.validate(properties).stream()
+                .map(ConstraintViolation::getMessage).collect(Collectors.toSet());
+
+        assertEquals(Set.of("aaa.connectTimeout must be set", "aaa.readTimeout must be set"), messages);
     }
 
     @Test
@@ -164,7 +193,7 @@ class AaaConfigTest {
             // User info must not be part of a service base URL
             "https://user:password@aaa.example.com",
             "https://user@aaa.example.com/aaa",
-            // Query/fragment would break the URL Feign builds from the base URL
+            // Query/fragment would break the URL the HTTP interface client builds from the base URL
             "https://aaa.example.com?x=1",
             "https://aaa.example.com:8443/aaa?x=1",
             "https://aaa.example.com#top",

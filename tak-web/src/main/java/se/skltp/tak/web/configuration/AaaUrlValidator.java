@@ -17,7 +17,7 @@ import java.net.URISyntaxException;
  * Validates the {@code aaa.url} property. A blank value means the AAA integration is disabled and is
  * therefore accepted. Any other value must be a syntactically valid, absolute {@code https} URL with
  * a server-based authority (real host name/IP), a port within range and no user info, so that
- * misconfiguration fails fast at startup instead of later in Feign/URI handling.
+ * misconfiguration fails fast at startup instead of later in RestClient/URI handling.
  */
 public class AaaUrlValidator implements ConstraintValidator<AaaUrl, String> {
 
@@ -42,8 +42,8 @@ public class AaaUrlValidator implements ConstraintValidator<AaaUrl, String> {
                 && !uri.getHost().isEmpty()
                 && uri.getUserInfo() == null
                 && isPortValid(uri)
-                // A base URL that Feign appends the operation path to must not carry a query or
-                // fragment, since that would produce a malformed request URL.
+                // A base URL that the RestClient appends the operation path to must not carry a
+                // query or fragment, since that would produce a malformed request URL.
                 && uri.getQuery() == null
                 && uri.getFragment() == null;
     }
